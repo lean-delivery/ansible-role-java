@@ -1,0 +1,13 @@
+---
+- name: Converge
+  hosts: all
+
+  vars_files:
+    - vars.yml
+
+  roles:
+    - role: ansible-role-java
+      vars:
+        java_distribution: '{{ test_java_distribution }}'
+        java_major_version: '{{ test_java_major_version }}'
+        transport: fallback

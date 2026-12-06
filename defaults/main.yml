@@ -29,9 +29,22 @@ java_major_version: 12
 java_minor_version: '*'
 java_product_id: '{{ java_product_id_ver[java_major_version | int] }}'
 
-# This features supported only for oracle java and rhel packages install
-# x64 (default), i586
-java_arch: 'x64'
+# Java package architecture.
+# Automatically detect the target architecture for supported Linux
+# fallback distributions. An explicit value overrides detection.
+java_arch: >-
+  {{ ansible_facts.architecture
+     if ansible_facts.system == 'Linux'
+     and transport == 'fallback'
+     and java_distribution in [
+       'corretto',
+       'adoptium',
+       'openjdk',
+       'zulu',
+       'sapmachine',
+       'dragonwell8'
+     ]
+     else (java_artifact_arch | default('x64')) }}
 
 # java installation path
 java_path: "{{ (transport == 'repositories') | ternary('/usr/lib/jvm', java_default_path) }}"

@@ -1,11 +1,13 @@
 ---
 parts: >-
   {{ java_artifact_basename | default('undefined', true)
-    | regex_findall('^(Alibaba_Dragonwell)_(8)\.([0-9]\.[0-9])-GA_(Linux)_(x64)(\.tar\.gz)')
-    | default([[]], true) | first | list }}
+     | regex_findall('(?i)^(Alibaba_Dragonwell)_(?:Standard_)?(?:jdk-)?'
+       ~ '(8)\.([0-9]+\.[0-9]+)(?:-GA)?_'
+       ~ '(linux_)?(x64|aarch64)(_linux)?(\.tar\.gz)$')
+     | default([[]], true) | first | list }}
 
 java_package: jdk
 
 java_minor_version: '{{ parts[2] | default("*") }}'
-java_os: '{{ parts[3] }}'
-java_arch: '{{ parts[4] | default("x64") }}'
+java_os: linux
+java_artifact_arch: '{{ parts[4] | default("x64") }}'

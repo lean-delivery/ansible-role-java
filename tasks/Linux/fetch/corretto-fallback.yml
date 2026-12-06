@@ -1,19 +1,19 @@
 ---
 - name: Check requested architecture for Corretto
   fail:
-    msg: Amazon Corretto currently supports x64 platform only
-  when: java_arch != 'x64'
+    msg: "Unsupported architecture for Amazon Corretto: {{ java_arch }}"
+  when: java_linux_arch not in ['x64', 'aarch64']
 
 - name: Find release url
   set_fact:
     release_url: >-
       {{ 'https://corretto.aws/downloads/latest/amazon-corretto-'
-          ~ java_major_version ~ '-' ~ java_arch ~ '-' ~ corretto_linux_distro ~ '-' ~ java_package ~'.'
+          ~ java_major_version ~ '-' ~ java_linux_arch ~ '-' ~ corretto_linux_distro ~ '-' ~ java_package ~'.'
           ~ java_package_type
           }}
     release_checksum: >-
       {{ 'https://corretto.aws/downloads/latest_checksum/amazon-corretto-'
-          ~ java_major_version ~ '-' ~ java_arch ~ '-' ~ corretto_linux_distro ~ '-' ~ java_package ~ '.'
+          ~ java_major_version ~ '-' ~ java_linux_arch ~ '-' ~ corretto_linux_distro ~ '-' ~ java_package ~ '.'
           ~ java_package_type
           }}
 

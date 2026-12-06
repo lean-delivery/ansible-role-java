@@ -1,15 +1,23 @@
 ---
+- name: Check requested architecture for Zulu
+  fail:
+    msg: "Unsupported architecture for Zulu: {{ java_arch }}"
+  when: java_linux_arch not in ['x64', 'x86', 'aarch64']
+
 - name: Fetch download page
   uri:
-    url: "{{ zulu_api_page }}/zulu/packages/\
-      ?java_version={{ java_major_version }}\
-      &os=linux\
-      &arch={{ (java_arch == 'x64') | ternary('x64', 'x86') }}\
-      &java_package_type={{ java_package }}\
-      &latest=true\
-      &archive_type=tar.gz\
-      &javafx_bundled=false\
-      &crac_supported=false"
+    url: >-
+      {{ zulu_api_page | regex_replace('/+$', '')
+         ~ '/zulu/packages/'
+         ~ '?java_version=' ~ java_major_version
+         ~ '&os=linux'
+         ~ '&arch='
+         ~ ((java_linux_arch == 'x86') | ternary('i686', java_linux_arch))
+         ~ '&java_package_type=' ~ java_package
+         ~ '&latest=true'
+         ~ '&archive_type=tar.gz'
+         ~ '&javafx_bundled=false'
+         ~ '&crac_supported=false' }}
     return_content: true
     follow_redirects: all
   register: root_page

@@ -1,0 +1,28 @@
+---
+test_java_distribution: >-
+  {{ lookup('env', 'MOLECULE_JAVA_DISTRIBUTION')
+     | default('corretto', true) }}
+
+test_java_major_version: >-
+  {{ lookup('env', 'MOLECULE_JAVA_VERSION')
+     | default('21', true) | int }}
+
+test_java_vendor: >-
+  {{ lookup('env', 'MOLECULE_JAVA_VENDOR')
+     | default('Amazon.com Inc.', true) }}
+
+test_java_version_prefix: >-
+  {{ '1.8' if test_java_major_version | int == 8
+     else test_java_major_version | string }}
+
+test_target_arch: >-
+  {{ lookup('env', 'MOLECULE_JAVA_ARCH')
+     | default('aarch64', true) }}
+
+test_jvm_arch: >-
+  {{ 'amd64' if test_target_arch == 'x86_64'
+     else 'aarch64' }}
+
+test_elf_arch: >-
+  {{ 'x86-64' if test_target_arch == 'x86_64'
+     else 'aarch64' }}

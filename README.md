@@ -50,7 +50,7 @@ This Ansible role has the following features for:
 
 - Install JDK
 - Alibaba Dragonwell 8 corresponds to OpenJDK 8 and is compatible with the Java SE Standard
-- Linux/x86_64 platform only
+- Linux x86_64 and AArch64 platforms
 - Additional opportunity to install from dragonwell8-fallback, web, local source, s3.
 
 
@@ -180,11 +180,24 @@ Requirements
   - `java_tarball_install` - boolean parameter to choose between tarball and package installation. Default is `true` if `transport` is not `repositories`.
   - `java_major_version` - major version of OpenJDK (8,11,17) or oracle-java (6,7,8, 11 etc.) Default is 12.
   - `java_minor_version` - minor version of oracle-java. For version `8.202` minor will be `202` (default). For OpenJDK this variable not needed setup manually.
-  - `java_arch` Package architecture. (With installing OpenJDK from repositories its variable you may use only for RHEL )
+  - `java_arch` Java package architecture.
 
-    Available:
-      - `x64` for x86_64 (default)
-      - `i586` for x86
+    For supported Linux distributions using the `fallback`
+    transport, the target architecture is detected automatically
+    from Ansible facts.
+
+    An explicit value overrides automatic detection.
+
+    Supported architecture aliases:
+      - `x64`, `x86_64`, `amd64` for 64-bit x86
+      - `aarch64`, `arm64` for 64-bit ARM
+      - `x86`, `x32`, `i386`, `i486`, `i586`, `i686` for 32-bit x86
+
+    Architecture availability depends on the Java distribution,
+    version and package type.
+
+    For OpenJDK installations from system repositories,
+    this variable applies only to RHEL-based systems.
 
   - `java_path` Where java package will be installed.
     **Notice** Not use this variable if transport = repositories selected
@@ -252,6 +265,80 @@ Requirements
   - `java_unlimited_policy_transport_s3_path` - path to patch folder in bucket
 
     default: `/folder`
+
+## Linux architecture support
+
+Automatic architecture detection is supported for the following
+Java distributions when using the `fallback` transport:
+
+| Distribution | x86_64 | AArch64 |
+| --- | --- | --- |
+| Amazon Corretto | Yes | Yes |
+| Adoptium | Yes | Yes |
+| OpenJDK | Yes | Yes |
+| Azul Zulu | Yes | Yes |
+| SapMachine | Yes | Yes |
+| Alibaba Dragonwell 8 | Yes | Yes |
+
+The role detects the architecture of the target host, not the
+Ansible controller.
+
+Unsupported architectures are rejected before artifact download.
+
+Artifact availability depends on the selected Java version
+and upstream vendor support.
+
+### Automatic architecture detection
+
+```yaml
+- hosts: all
+  become: true
+  roles:
+    - role: lean_delivery.java
+      java_distribution: corretto
+      java_major_version: 21
+      transport: fallback
+```
+
+### Explicit architecture override
+
+```yaml
+- hosts: all
+  become: true
+  roles:
+    - role: lean_delivery.java
+      java_distribution: corretto
+      java_major_version: 21
+      java_arch: aarch64
+      transport: fallback
+```
+
+### Multi-architecture testing
+
+The Molecule integration scenario covers Java installation,
+vendor identification, Java and compiler versions, JVM and ELF
+binary architecture, and installation idempotence.
+
+The following JDK versions have been tested locally on
+Ubuntu 24.04 containers:
+
+| Distribution | Java version |
+| --- | --- |
+| Amazon Corretto | 21 |
+| Adoptium | 21 |
+| OpenJDK | 27 (GA at the time of testing) |
+| Azul Zulu | 21 |
+| SapMachine | 21 |
+| Alibaba Dragonwell | 8 |
+
+Local ARM64 tests were executed natively on Apple Silicon,
+while AMD64 tests were executed using Docker emulation.
+
+The GitHub Actions multi-architecture workflow is configured
+to run these integration tests on native ARM64 and AMD64 runners.
+
+Windows, Oracle Java and SAP JVM are outside the scope of
+this automatic architecture detection feature.
 
 ## Some examples of the installing current role
 
