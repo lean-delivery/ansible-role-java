@@ -1,17 +1,43 @@
 ---
-- name: 'Prepare for latest minor version'
+- name: Check requested architecture for SapMachine
+  fail:
+    msg: "Unsupported architecture for SapMachine: {{ java_arch }}"
+  when: java_linux_arch not in ['x64', 'aarch64']
+
+- name: Prepare for latest minor version
   block:
-    - name: 'Fetch version page'
+    - name: Resolve latest SapMachine release
       uri:
-        url: 'https://sap.github.io/SapMachine/latest/{{ java_major_version }}/'
-        return_content: true
-        status_code: [200, 404]
+        url: >-
+          {{ 'https://latest.sapmachine.io/sapmachine-'
+             ~ java_major_version
+             ~ '-linux-'
+             ~ java_linux_arch
+             ~ '-'
+             ~ java_package
+             ~ '.tar.gz' }}
+        method: HEAD
+        follow_redirects: none
+        status_code: [301, 302, 303, 307, 308]
       register: version_page
 
     - name: Find release version
       set_fact:
         release_version: >-
-          {{ version_page.content | regex_search('(1.*[.|-]\d+)') }}
+          {{ version_page.location
+             | regex_findall('/download/sapmachine-([0-9.]+)/')
+             | first
+             | default('') }}
+
+    - name: Validate SapMachine release version
+      assert:
+        that:
+          - release_version | length > 0
+        fail_msg: >-
+          Unable to determine latest SapMachine release
+          for Java {{ java_major_version }}
+          and architecture {{ java_linux_arch }}
+
   when: java_minor_version == '*'
 
 - name: 'Fetch artifact page'
@@ -34,6 +60,13 @@
   set_fact:
     release_url: "{{ artifact_page.json | json_query(\"assets[?name=='\" + java_sapmachine_release_name + \".tar.gz'].browser_download_url\") }}"
     checksum_link: "{{ artifact_page.json | json_query(\"assets[?name=='\" + java_sapmachine_release_name + \".sha256.txt'].browser_download_url\") }}"
+
+- name: Check if SapMachine artifacts are available
+  fail:
+    msg: >-
+      SapMachine artifacts are not available for
+      Java {{ java_major_version }} on {{ java_linux_arch }}
+  when: release_url | length == 0 or checksum_link | length == 0
 
 - name: Fetch artifact checksum file
   uri:

@@ -1,4 +1,9 @@
 ---
+- name: Check requested architecture for OpenJDK
+  fail:
+    msg: "Unsupported architecture for OpenJDK: {{ java_arch }}"
+  when: java_linux_arch not in ['x64', 'aarch64']
+
 - name: 'Fetch root page {{ openjdk_root_page }}'
   uri:
     url: '{{ openjdk_root_page }}'
@@ -30,7 +35,8 @@
         | regex_findall('(https://download[\.\w]+/java/GA/jdk'
           + java_major_version|string + '[.\d]*/[\d\w]+/'
           + '[.\d]+/GPL/openjdk-'
-          + java_major_version|string + '[\d._]+linux-x64_bin[\w\d.]+)')
+          + java_major_version|string + '[\d._]+linux-'
+          + java_linux_arch + '_bin[\w\d.]+)')
       }}
 
 - name: Exit if OpenJDK version is not General-Availability Release

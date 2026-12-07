@@ -1,0 +1,50 @@
+---
+- name: Verify
+  hosts: all
+
+  vars_files:
+    - vars.yml
+
+  tasks:
+    - name: Read Java properties
+      ansible.builtin.command:
+        cmd: java -XshowSettings:properties -version
+      register: java_properties
+      changed_when: false
+
+    - name: Check Java binary architecture
+      ansible.builtin.command:
+        cmd: file -L /usr/bin/java
+      register: java_binary
+      changed_when: false
+
+    - name: Verify Java installation
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.architecture == test_target_arch
+          - "('os.arch = ' ~ test_jvm_arch) in java_properties.stderr"
+          - "('java.vendor = ' ~ test_java_vendor) in java_properties.stderr"
+          - "test_elf_arch in java_binary.stdout"
+          - >-
+            java_properties.stderr is search(
+              'java.version = '
+              ~ (test_java_version_prefix | regex_escape)
+              ~ '([._]|\\s|$)')
+        success_msg: >-
+          {{ test_java_distribution }}
+          {{ test_target_arch }} verified successfully
+
+    - name: Verify Java compiler
+      ansible.builtin.command:
+        cmd: javac -version
+      register: javac_version
+      changed_when: false
+
+    - name: Verify compiler version
+      ansible.builtin.assert:
+        that:
+          - >-
+            (javac_version.stdout ~ javac_version.stderr)
+            is match('^javac '
+              ~ (test_java_version_prefix | regex_escape)
+              ~ '([._]|$)')

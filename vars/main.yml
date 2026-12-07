@@ -26,3 +26,21 @@ java_folder: '{{ java_folder_ext_transport }}'
 # Override the value of the variable in java_distro_configs
 # for specific java distribution if needed
 java_extra_package_requirements: []
+
+# Normalize architecture aliases used by operating systems
+# and Java distribution providers.
+java_arch_map:
+  x86_64: x64
+  amd64: x64
+  x64: x64
+  aarch64: aarch64
+  arm64: aarch64
+  i386: x86
+  i486: x86
+  i586: x86
+  i686: x86
+  x86: x86
+  x32: x86
+
+java_linux_arch: >-
+  {{ java_arch_map.get(java_arch, java_arch) }}

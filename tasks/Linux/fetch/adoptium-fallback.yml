@@ -1,9 +1,14 @@
 ---
+- name: Check requested architecture for Adoptium
+  fail:
+    msg: "Unsupported architecture for Adoptium: {{ java_arch }}"
+  when: java_linux_arch not in ['x64', 'x86', 'aarch64']
+
 - name: Fetch download page
   uri:
     url: "{{ adoptium_api_page }}\
       assets/feature_releases/{{ java_major_version }}/ga\
-      ?architecture={{ (java_arch == 'x64') | ternary('x64', 'x32') }}\
+      ?architecture={{ (java_linux_arch == 'x86') | ternary('x32', java_linux_arch) }}\
       &heap_size=normal\
       &image_type={{ java_package }}\
       &jvm_impl={{ adoptium_impl }}\

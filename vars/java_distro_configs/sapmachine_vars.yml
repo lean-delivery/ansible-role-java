@@ -8,13 +8,21 @@ java_sapmachine_release_page: >-
       java_major_version|string + '.' + java_minor_version|string) }}
 
 java_sapmachine_release_name: >-
-  {{ java_distribution|string + '-' + java_package|string + '-'
-  + (java_minor_version == '*') | ternary(release_version|default ('')|string, java_major_version|string + '.' + java_minor_version|string)
-        + '_' + (ansible_system == 'Win32NT') | ternary('windows', ansible_system|lower ) + '-' + java_arch|string + '_bin' }}
+  {{ java_distribution ~ '-' ~ java_package ~ '-'
+     ~ ((java_minor_version == '*')
+        | ternary(release_version | default(''),
+                  java_major_version ~ '.' ~ java_minor_version))
+     ~ '_'
+     ~ ((ansible_facts.system == 'Win32NT')
+        | ternary('windows', ansible_facts.system | lower))
+     ~ '-'
+     ~ ((ansible_facts.system == 'Linux' and transport == 'fallback')
+        | ternary(java_linux_arch, java_arch))
+     ~ '_bin' }}
 
 parts: >-
   {{ java_artifact_basename | default('undefined', true)
-    | regex_findall('^.*(j[dkre]{2})-([0-9]+)\.?([0-9.]+)?[-_]([a-z]+)-(x64|i586).*')
+    | regex_findall('^.*(j[dkre]{2})-([0-9]+)\.?([0-9.]+)?[-_]([a-z]+)-(x64|i586|aarch64).*')
     | default([[]], true) | first | list }}
 
 java_package: >-
@@ -22,7 +30,7 @@ java_package: >-
 
 java_minor_version: '{{ parts[2] | default("*") }}'
 java_os: '{{ parts[3] }}'
-java_arch: '{{ parts[4] | default("x64") }}'
+java_artifact_arch: '{{ parts[4] | default("x64") }}'
 
 choco_java_package: 'sapmachine{{ java_major_version }}'
 

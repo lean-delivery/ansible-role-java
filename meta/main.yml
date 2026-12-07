@@ -1,6 +1,7 @@
 ---
 galaxy_info:
   role_name: "java"
+  namespace: "lean_delivery"
   author: "Lean Delivery team <team@lean-delivery.com>"
   description: "Lean Delivery Java install"
   company: "Epam Systems"

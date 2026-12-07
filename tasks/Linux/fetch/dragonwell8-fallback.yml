@@ -6,8 +6,8 @@
 
 - name: Check requested architecture for Alibaba Dragonwell
   fail:
-    msg: "Alibaba Dragonwell JDK currently supports Linux/x86_64 platform only"
-  when: java_arch != "x64"
+    msg: "Unsupported architecture for Alibaba Dragonwell: {{ java_arch }}"
+  when: java_linux_arch not in ['x64', 'aarch64']
 
 - name: Prepare GitHub API release tag
   set_fact:
@@ -17,7 +17,7 @@
 
 - name: Fetch Dragonwell version by tag
   uri:
-    url: '{{ github_api_page }}/repos/alibaba/dragonwell8/releases/{{ sub_uri }}'
+    url: '{{ github_api_page }}/repos/dragonwell-project/dragonwell8/releases/{{ sub_uri }}'
     return_content: true
     body_format: json
     status_code: [200, 404] # Not found case we are handling below
@@ -30,12 +30,27 @@
 
 - name: Get release URL
   set_fact:
-    release_url: >-
+    release_urls: >-
       {{ response.json.assets
-          | selectattr('browser_download_url', 'match', '.*_x64_linux\.tar\.gz')
-          | map(attribute='browser_download_url') | list | first }}
+         | selectattr('name', 'match',
+           '(?i)^Alibaba_Dragonwell_(?:Standard_)?(?:jdk-)?8[.\d]+(?:-GA)?_'
+           ~ '(?:' ~ java_linux_arch ~ '_linux|linux_' ~ java_linux_arch ~ ')'
+           ~ '\.tar\.gz$')
+         | map(attribute='browser_download_url')
+         | list }}
 
-- name: Download artifact from {{ release_url[0] }}
+- name: Check if Dragonwell artifact is available
+  fail:
+    msg: >-
+      Alibaba Dragonwell artifact is not available
+      for architecture {{ java_linux_arch }}
+  when: release_urls | length == 0
+
+- name: Set release URL
+  set_fact:
+    release_url: '{{ release_urls | first }}'
+
+- name: Download artifact from {{ release_url }}
   get_url:
     url: '{{ release_url }}'
     dest: '{{ java_download_path }}'
