@@ -91,7 +91,6 @@ Requirements
    - 7
    - 8
    - 11
-   - 12
    - 25
  - **Supported sapjvm version**:
    - 7
