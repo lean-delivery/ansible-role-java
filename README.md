@@ -92,6 +92,7 @@ Requirements
    - 8
    - 11
    - 12
+   - 25
  - **Supported sapjvm version**:
    - 7
    - 8
@@ -438,6 +439,19 @@ Example Playbook
       java_distribution: oracle_java
       transport: local
       transport_local: /tmp/jdk-8u181-linux-x64.tar.gz
+```
+
+### Installing Oracle java 25 from web:
+```yaml
+- name: Install oracle java
+  hosts: all
+
+  roles:
+    - role: lean_delivery.java
+      java_distribution: oracle_java
+      java_major_version: 25
+      transport: web
+      transport_web: https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz
 ```
 
 ### Installing Oracle java 8 from S3 bucket:
