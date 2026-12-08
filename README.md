@@ -88,7 +88,6 @@ Requirements
    - 21
    - 25
  - **Supported oracle java version**:
-   - 7
    - 8
    - 11
    - 25
