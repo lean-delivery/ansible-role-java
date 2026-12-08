@@ -427,18 +427,6 @@ Example Playbook
       transport_web: https://d3pxv6yz143wms.cloudfront.net/11.0.5.10.1/amazon-corretto-11.0.5.10.1-linux-x64.tar.gz
 ```
 
-### Installing Oracle java 8 from local file:
-```yaml
-- name: Install oracle java
-  hosts: all
-
-  roles:
-    - role: lean_delivery.java
-      java_distribution: oracle_java
-      transport: local
-      transport_local: /tmp/jdk-8u181-linux-x64.tar.gz
-```
-
 ### Installing Oracle java 25 from web:
 ```yaml
 - name: Install oracle java
@@ -450,6 +438,18 @@ Example Playbook
       java_major_version: 25
       transport: web
       transport_web: https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz
+```
+
+### Installing Oracle java 8 from local file:
+```yaml
+- name: Install oracle java
+  hosts: all
+
+  roles:
+    - role: lean_delivery.java
+      java_distribution: oracle_java
+      transport: local
+      transport_local: /tmp/jdk-8u181-linux-x64.tar.gz
 ```
 
 ### Installing Oracle java 8 from S3 bucket:
