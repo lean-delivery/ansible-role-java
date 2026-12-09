@@ -313,7 +313,7 @@ Ubuntu 24.04 containers:
 | --- | --- |
 | Amazon Corretto | 21 |
 | Adoptium | 21 |
-| OpenJDK | 25 |
+| OpenJDK | 27 (GA at the time of testing) |
 | Azul Zulu | 21 |
 | SapMachine | 21 |
 | Alibaba Dragonwell | 8 |

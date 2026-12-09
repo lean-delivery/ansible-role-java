@@ -55,7 +55,7 @@ jobs:
             vendor: 'Azul Systems, Inc.'
 
           - distribution: openjdk
-            version: '25'
+            version: 'ga'
             vendor: 'Oracle Corporation'
 
           - distribution: sapmachine
@@ -112,6 +112,16 @@ jobs:
       - name: Verify Ansible collections
         run: |
           ansible-galaxy collection list
+
+      - name: Resolve current OpenJDK GA version
+        if: matrix.distribution == 'openjdk'
+        run: |
+          version="$(curl -fsSL --retry 3 https://jdk.java.net/ | \
+            sed -nE 's/.*Ready for use:.*>JDK ([0-9]+)<.*/\1/p' | \
+            head -1)"
+
+          test -n "$version"
+          echo "MOLECULE_JAVA_VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Run Molecule tests
         run: molecule test -s arm64
