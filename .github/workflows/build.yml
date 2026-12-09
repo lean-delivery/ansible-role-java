@@ -148,7 +148,6 @@ jobs:
           - '25'
           - '21'
           - '17'
-          - '11'
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
