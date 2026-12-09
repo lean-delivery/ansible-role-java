@@ -88,10 +88,11 @@ Requirements
    - 21
    - 25
  - **Supported oracle java version**:
-   - 7
    - 8
    - 11
-   - 12
+   - 17
+   - 21
+   - 25
  - **Supported sapjvm version**:
    - 7
    - 8
@@ -428,7 +429,20 @@ Example Playbook
       transport_web: https://d3pxv6yz143wms.cloudfront.net/11.0.5.10.1/amazon-corretto-11.0.5.10.1-linux-x64.tar.gz
 ```
 
-### Installing Oracle java 8 from local file:
+### Installing Oracle java 25 from web:
+```yaml
+- name: Install oracle java
+  hosts: all
+
+  roles:
+    - role: lean_delivery.java
+      java_distribution: oracle_java
+      java_major_version: 25
+      transport: web
+      transport_web: https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz
+```
+
+### Installing Oracle java from local file:
 ```yaml
 - name: Install oracle java
   hosts: all
@@ -437,10 +451,10 @@ Example Playbook
     - role: lean_delivery.java
       java_distribution: oracle_java
       transport: local
-      transport_local: /tmp/jdk-8u181-linux-x64.tar.gz
+      transport_local: /tmp/jdk-21.0.13.1_linux-x64_bin.tar.gz
 ```
 
-### Installing Oracle java 8 from S3 bucket:
+### Installing Oracle java from S3 bucket:
 Before install you should prepare host to use aws_s3 module
 https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
 
@@ -451,11 +465,10 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
   roles:
     - role: lean_delivery.java
         java_distribution: oracle_java
-        java_package: jre
-        java_major_version: 8
+        java_major_version: 21
         transport: s3
         transport_s3_bucket: java-s3-bucket
-        transport_s3_path: /java/jre-8u181-linux-x64.tar.gz
+        transport_s3_path: /java/jdk-21.0.13.1_linux-x64_bin.tar.gz
 ```
 
 ### Installing SAPJVM 8 from sapjvm-fallback:
