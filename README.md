@@ -56,26 +56,14 @@ This Ansible role has the following features for:
 
 Requirements
 ------------
-
- - Version of the ansible for installation: 2.10 - 13
 - **Supported OpenJDK version**:
    - 8
-      - EL 6: repositories, tarball
-      - EL 7: repositories, tarball
-      - EL 8: repositories, tarball
-      - Ubuntu bionic: repositories, tarball
-      - Debian stretch: repositories, tarball
-      - Windows: tarball
    - 11
-      - EL 6: tarball
-      - EL 7: repositories, tarball
-      - Ubuntu bionic: repositories, tarball
-      - Debian stretch: tarball
-      - Windows: tarball
    - 17
    - 21
    - 25
- - **Supported zulu version**:
+   - GA
+ - **Supported Zulu version**:
    - 8
    - 11
    - 17
@@ -87,7 +75,7 @@ Requirements
    - 17
    - 21
    - 25
- - **Supported oracle java version**:
+ - **Supported Oracle java version**:
    - 8
    - 11
    - 17
@@ -111,12 +99,7 @@ Requirements
    - 8.1.1
  - **Supported OS**:
    - Ubuntu
-     - bionic
-     - xenial
-     - trusty
    - Debian
-     - stretch
-     - buster
    - Amazon Linux
    - Amazon Linux 2
    - EL (RHEL/CentOS)
@@ -402,7 +385,7 @@ Example Playbook
       java_distribution: corretto
 ```
 
-### Installing Amazon Corretto JDK 11 on Ubuntu 18.04 from web:
+### Installing Amazon Corretto JDK 11 from web:
 
 ```yaml
 - name: Install Amazon Corretto
