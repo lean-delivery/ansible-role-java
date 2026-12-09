@@ -99,22 +99,8 @@ Requirements
  - **Supported Adoptium version**:
    - 8
    - 11
-   - 12
-   - 13
 - **Supported SapMachine version**:
     - 11
-      - EL 7: fallback
-      - EL 8: fallback
-      - Ubuntu bionic: fallback
-      - Debian stretch: fallback
-      - Windows: chocolatey (only latest version, don't support java_minor_version variables), fallback
-   - 12
-      - EL 7: tarball
-      - EL 8: tarball
-      - Ubuntu bionic: tarball
-      - Debian stretch: tarball
-      - Windows: tarball
-   - 13
       - EL 7: fallback
       - EL 8: fallback
       - Ubuntu bionic: fallback
@@ -166,7 +152,7 @@ Requirements
     Available:
       - `repositories` Installing java from system repositories (yum or apt, Linux only)
       - `web` Fetching artifact from custom web url
-      - `chocolatey` Windows specific package manager (Supported OpenJDK: JDK 11, 12 or JRE 8, SapMachine, ZULU, Adoptium)
+      - `chocolatey` Windows specific package manager (Supported OpenJDK: JDK 11 or JRE 8, SapMachine, ZULU, Adoptium)
       - `local` Local artifact stored on ansible master (can be used as cache for other transport)
       - `s3` Download artifact from s3 bucket (Linux clients only, for Windows please use other transports)
       - `fallback` fetching artifacts from official sites (available for distributions: openjdk, sapjvm, zulu, adoptium, sapmachine, dragonwell8, corretto).   
@@ -179,7 +165,7 @@ Requirements
         These packages are not included in given role. You should install them preliminary.
 
   - `java_tarball_install` - boolean parameter to choose between tarball and package installation. Default is `true` if `transport` is not `repositories`.
-  - `java_major_version` - major version of OpenJDK (8,11,17) or oracle-java (6,7,8, 11 etc.) Default is 12.
+  - `java_major_version` - major version of OpenJDK or oracle-java (8, 11, 17, 21, 25). Default is 21.
   - `java_minor_version` - minor version of oracle-java. For version `8.202` minor will be `202` (default). For OpenJDK this variable not needed setup manually.
   - `java_arch` Java package architecture.
 
@@ -499,7 +485,7 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
       java_major_version: 8
 ```
 
-### Installing SapMachine sapmachine-jre-10 from sapmachine-fallback:
+### Installing SapMachine sapmachine-jre-11 from sapmachine-fallback:
 
 ```yaml
 - name: Install SapMachine
@@ -510,7 +496,7 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
       java_distribution: sapmachine
       transport: fallback
       java_package: jre
-      java_major_version: 10
+      java_major_version: 11
 ```
 ### Installing Alibaba Dragonwell 8 from dragonwell8-fallback:
 
