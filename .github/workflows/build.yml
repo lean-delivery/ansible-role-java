@@ -77,6 +77,8 @@ jobs:
           - '17'
           - '11'
           - '8'
+          - '7'
+          - '6'
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
