@@ -138,7 +138,7 @@ jobs:
       - name: Run playbook
         run: |
           cd ..
-          ansible-playbook ansible-role-java/playbook.yml -e "java_distribution=sapjvm java_major_version=8 transport=web transport_web=https://tools.hana.ondemand.com/additional/sapjvm-8.1.112-linux-x64.zip"
+          ansible-playbook ansible-role-java/playbook.yml -e "java_distribution=sapjvm java_major_version=8 transport=web transport_web=https://tools.hana.ondemand.com/additional/sapjvm-8.1.115-linux-x64.zip"
       - name: Verify Java installation
         run: java -version
   sapmachine-fallback:
