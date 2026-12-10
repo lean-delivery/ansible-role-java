@@ -12,7 +12,7 @@ This Ansible role has the following features for:
 - Install JRE, JDK
 - Additional opportunity to install from openjdk-fallback, repositories, s3, web, chocolatey, local source.
 
-**ZULU**
+**Azul Zulu**
 
 - Install JDK
 - Additional opportunity to install from zulu-fallback, s3, web, local source, chocolatey.
@@ -23,7 +23,7 @@ This Ansible role has the following features for:
 - Install JRE 8 (Amazon Linux 2 only)
 - Additional opportunity to install from fallback, web, local source, s3.
 
-**Oracle Java:**
+**Oracle Java SE:**
 
  - Install JRE, JDK, Server-JRE
  - Additional opportunity to install from s3, web, local source.
@@ -36,12 +36,12 @@ This Ansible role has the following features for:
 - Install JDK, JRE
 - Additional opportunity to install from sapmachine-fallback, web, local source, chocolatey (only latest version), s3.
 
-**SAPJVM**
+**SAP JVM**
 
 - Install JDK
 - Additional opportunity to install from sapjvm-fallback, s3, web, local source.
 
-**Adoptium**
+**Eclipse Adoptium**
 
 - Install JDK, JRE
 - Additional opportunity to install from adoptium-fallback, repositories, web, local source, s3, chocolatey.
@@ -63,7 +63,7 @@ Requirements
    - 21
    - 25
    - GA
-- **Supported Zulu version**:
+- **Supported Azul Zulu version**:
    - 8
    - 11
    - 17
@@ -75,19 +75,19 @@ Requirements
    - 17
    - 21
    - 25
-- **Supported Oracle java version**:
+- **Supported Oracle Java SE version**:
    - 8
    - 11
    - 17
    - 21
    - 25
-- **Supported Sapjvm version**:
+- **Supported SAP JVM version**:
    - 8
 - **Supported SapMachine version**:
    - 17
    - 21
    - 25
-- **Supported Adoptium version**:
+- **Supported Eclipse Adoptium version**:
    - 8
    - 11
 - **Supported Alibaba Dragonwell version**:
@@ -126,12 +126,12 @@ Requirements
       - `jdk` (default)
       - `jre`
 
-  - `transport` Artifact source transport. Use `fallback` (OpenJDK, SAPJVM, Adoptium, SapMachine, ZULU, Alibaba Dragonwell, Amazon Corretto distributions are supported), `repositories`(OpenJDK, Adoptium, Amazon Corretto distributions are supported), `local`, `web` or `s3` according to your requirements.
+  - `transport` Artifact source transport. Use `fallback` (OpenJDK, SAP JVM, Eclipse Adoptium, SapMachine, Azul Zulu, Alibaba Dragonwell, Amazon Corretto distributions are supported), `repositories`(OpenJDK, Eclipse Adoptium, Amazon Corretto distributions are supported), `local`, `web` or `s3` according to your requirements.
 
     Available:
       - `repositories` Installing java from system repositories (yum or apt, Linux only)
       - `web` Fetching artifact from custom web url
-      - `chocolatey` Windows specific package manager (Supported OpenJDK: JDK 11 or JRE 8, SapMachine, ZULU, Adoptium)
+      - `chocolatey` Windows specific package manager (Supported OpenJDK: JDK 11 or JRE 8, SapMachine, Azul Zulu, Eclipse Adoptium)
       - `local` Local artifact stored on ansible master (can be used as cache for other transport)
       - `s3` Download artifact from s3 bucket (Linux clients only, for Windows please use other transports)
       - `fallback` fetching artifacts from official sites (available for distributions: openjdk, sapjvm, zulu, adoptium, sapmachine, dragonwell8, corretto).   
@@ -180,7 +180,7 @@ Requirements
     Windows default: `TEMP environment variable`
 
   - `transport_web` URI for http/https artifact  e.g. "http://my-storage.com/jdk-8u172-linux-x64.tar.gz"
-  - `transport_web: "https://download.java.net/java/GA/jdk11/9/GPL/openjdk-11.0.2_linux-x64_bin.tar.gz"` (OpenJDK 11 for example)
+  - `transport_web: "https://download.java.net/java/GA/jdk25.0.2/b1e0dfa218384cb9959bdcb897162d4e/10/GPL/openjdk-25.0.2_linux-x64_bin.tar.gz"` (OpenJDK 25 for example)
   - `transport_local` Path for local artifact e.g. "/tmp/jdk-8u172-linux-x64.tar.gz"
 
   - `transport_s3_bucket` - s3 bucket name
@@ -240,7 +240,7 @@ Java distributions when using the `fallback` transport:
 | Distribution | x86_64 | AArch64 |
 | --- | --- | --- |
 | Amazon Corretto | Yes | Yes |
-| Adoptium | Yes | Yes |
+| Eclipse Adoptium | Yes | Yes |
 | OpenJDK | Yes | Yes |
 | Azul Zulu | Yes | Yes |
 | SapMachine | Yes | Yes |
@@ -291,7 +291,7 @@ Ubuntu 24.04 containers:
 | Distribution | Java version |
 | --- | --- |
 | Amazon Corretto | 21 |
-| Adoptium | 21 |
+| Eclipse Adoptium | 21 |
 | OpenJDK | 27 (GA at the time of testing) |
 | Azul Zulu | 21 |
 | SapMachine | 21 |
@@ -342,7 +342,8 @@ Example Playbook
       java_major_version: 11
       java_tarball_install: true
       transport: web
-      transport_web: https://download.java.net/java/GA/jdk11/9/GPL/openjdk-11.0.2_linux-x64_bin.tar.gz
+      java_major_version: 25
+      transport_web: https://download.java.net/java/GA/jdk25.0.2/b1e0dfa218384cb9959bdcb897162d4e/10/GPL/openjdk-25.0.2_linux-x64_bin.tar.gz
 ```
 
 ### Installing OpenJDK on Windows host with win_chocolatey:
@@ -357,7 +358,7 @@ Example Playbook
       java_major_version: 11
 ```
 
-### Installing ZULU 25, 21, 17, 11, 8 from zulu-fallback:
+### Installing Azul Zulu 25, 21, 17, 11, 8 from zulu-fallback:
 ```yaml
 - name: Install zulu
   hosts: all
@@ -390,10 +391,11 @@ Example Playbook
     - role: lean_delivery.java
       java_distribution: corretto
       transport: web
-      transport_web: https://d3pxv6yz143wms.cloudfront.net/11.0.5.10.1/amazon-corretto-11.0.5.10.1-linux-x64.tar.gz
+      java_major_version: 25
+      transport_web: https://corretto.aws/downloads/resources/25.0.5.1.2/amazon-corretto-25.0.5.1.2-linux-x64.tar.gz
 ```
 
-### Installing Oracle java 25 from web:
+### Installing Oracle Java SE 25 from web:
 ```yaml
 - name: Install oracle java
   hosts: all
@@ -406,7 +408,7 @@ Example Playbook
       transport_web: https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz
 ```
 
-### Installing Oracle java from local file:
+### Installing Oracle Java SE from local file:
 ```yaml
 - name: Install oracle java
   hosts: all
@@ -418,7 +420,7 @@ Example Playbook
       transport_local: /tmp/jdk-21.0.13.1_linux-x64_bin.tar.gz
 ```
 
-### Installing Oracle java from S3 bucket:
+### Installing Oracle Java SE from S3 bucket:
 Before install you should prepare host to use aws_s3 module
 https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
 
@@ -448,7 +450,7 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
       java_major_version: 25
 ```
 
-### Installing SAPJVM 8 from sapjvm-fallback:
+### Installing SAP JVM 8 from sapjvm-fallback:
 
 ```yaml
 - name: Install sapjvm
@@ -461,7 +463,7 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
       java_major_version: 8
 ```
 
-### Installing Adoptium 8-openj9-jre from adoptium-fallback:
+### Installing Eclipse Adoptium 8-openj9-jre from adoptium-fallback:
 
 ```yaml
 - name: Install Adoptium
