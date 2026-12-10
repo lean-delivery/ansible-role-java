@@ -31,6 +31,11 @@ This Ansible role has the following features for:
 **DISCLAIMER**: usage of any version of this role implies you have accepted the
 [Oracle Binary Code License Agreement for Java SE](http://www.oracle.com/technetwork/java/javase/terms/license/index.html).
 
+**SapMachine**
+
+- Install JDK, JRE
+- Additional opportunity to install from sapmachine-fallback, web, local source, chocolatey (only latest version), s3.
+
 **SAPJVM**
 
 - Install JDK
@@ -40,11 +45,6 @@ This Ansible role has the following features for:
 
 - Install JDK, JRE
 - Additional opportunity to install from adoptium-fallback, repositories, web, local source, s3, chocolatey.
-
-**SapMachine**
-
-- Install JDK, JRE
-- Additional opportunity to install from sapmachine-fallback, web, local source, chocolatey (only latest version), s3.
 
 **Alibaba Dragonwell 8 JDK**
 
@@ -63,41 +63,37 @@ Requirements
    - 21
    - 25
    - GA
- - **Supported Zulu version**:
+- **Supported Zulu version**:
    - 8
    - 11
    - 17
    - 21
    - 25
- - **Supported Amazon Corretto version**:
+- **Supported Amazon Corretto version**:
    - 8
    - 11
    - 17
    - 21
    - 25
- - **Supported Oracle java version**:
+- **Supported Oracle java version**:
    - 8
    - 11
    - 17
    - 21
    - 25
- - **Supported sapjvm version**:
-   - 7
+- **Supported Sapjvm version**:
    - 8
- - **Supported Adoptium version**:
-   - 8
-   - 11
 - **Supported SapMachine version**:
-    - 11
-      - EL 7: fallback
-      - EL 8: fallback
-      - Ubuntu bionic: fallback
-      - Debian stretch: fallback
-      - Windows: chocolatey (only latest version, don't support java_minor_version variables), fallback
- - **Supported Alibaba Dragonwell version**:
+   - 17
+   - 21
+   - 25
+- **Supported Adoptium version**:
+   - 8
+   - 11
+- **Supported Alibaba Dragonwell version**:
    - 8.0.0
    - 8.1.1
- - **Supported OS**:
+- **Supported OS**:
    - Ubuntu
    - Debian
    - Amazon Linux
@@ -336,7 +332,7 @@ Example Playbook
       transport: repositories
 ```
 
-### Installing OpenJDK 11 from web:
+### Installing OpenJDK from web:
 ```yaml
 - name: Install openjdk java
   hosts: all
@@ -349,7 +345,7 @@ Example Playbook
       transport_web: https://download.java.net/java/GA/jdk11/9/GPL/openjdk-11.0.2_linux-x64_bin.tar.gz
 ```
 
-### Installing OpenJDK 11.0.2 on Windows host with win_chocolatey:
+### Installing OpenJDK on Windows host with win_chocolatey:
 ```yaml
 - name: Install java
   hosts: windows
@@ -359,7 +355,6 @@ Example Playbook
       java_package: jdk
       transport: chocolatey
       java_major_version: 11
-      java_minor_version: 0.2
 ```
 
 ### Installing ZULU 25, 21, 17, 11, 8 from zulu-fallback:
@@ -385,7 +380,7 @@ Example Playbook
       java_distribution: corretto
 ```
 
-### Installing Amazon Corretto JDK 11 from web:
+### Installing Amazon Corretto from web:
 
 ```yaml
 - name: Install Amazon Corretto
@@ -440,6 +435,19 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
         transport_s3_path: /java/jdk-21.0.13.1_linux-x64_bin.tar.gz
 ```
 
+### Installing SapMachine 25, 21, 17 from sapmachine-fallback:
+
+```yaml
+- name: Install SapMachine
+  hosts: all
+
+  roles:
+    - role: lean_delivery.java
+      java_distribution: sapmachine
+      transport: fallback
+      java_major_version: 25
+```
+
 ### Installing SAPJVM 8 from sapjvm-fallback:
 
 ```yaml
@@ -468,19 +476,6 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
       java_major_version: 8
 ```
 
-### Installing SapMachine sapmachine-jre-11 from sapmachine-fallback:
-
-```yaml
-- name: Install SapMachine
-  hosts: all
-
-  roles:
-    - role: lean_delivery.java
-      java_distribution: sapmachine
-      transport: fallback
-      java_package: jre
-      java_major_version: 11
-```
 ### Installing Alibaba Dragonwell 8 from dragonwell8-fallback:
 
 ```yaml
