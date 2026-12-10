@@ -58,8 +58,16 @@
 
 - name: Get artifact and checksum link
   set_fact:
-    release_url: "{{ artifact_page.json | json_query(\"assets[?name=='\" + java_sapmachine_release_name + \".tar.gz'].browser_download_url\") }}"
-    checksum_link: "{{ artifact_page.json | json_query(\"assets[?name=='\" + java_sapmachine_release_name + \".sha256.txt'].browser_download_url\") }}"
+    release_url: >-
+      {{ artifact_page.json.assets
+         | selectattr('name', 'equalto', java_sapmachine_release_name ~ '.tar.gz')
+         | map(attribute='browser_download_url')
+         | list }}
+    checksum_link: >-
+      {{ artifact_page.json.assets
+         | selectattr('name', 'equalto', java_sapmachine_release_name ~ '.sha256.txt')
+         | map(attribute='browser_download_url')
+         | list }}
 
 - name: Check if SapMachine artifacts are available
   fail:
