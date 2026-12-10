@@ -18,7 +18,7 @@
   win_get_url:
     url: '{{ sapjvm_root_page }}/{{ release_url[0] }}'
     headers:
-      Cookie: eula_3_1_agreed=tools.hana.ondemand.com/developer-license-3_1.txt
+      Cookie: eula_3_2_agreed=tools.hana.ondemand.com/developer-license-3_2.txt
     dest: '{{ java_download_path }}'
     force: false
   register: file_downloaded
