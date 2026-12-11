@@ -90,6 +90,9 @@ Requirements
 - **Supported Eclipse Adoptium version**:
    - 8
    - 11
+   - 17
+   - 21
+   - 25
 - **Supported Alibaba Dragonwell version**:
    - 8.0.0
    - 8.1.1
@@ -328,7 +331,7 @@ Example Playbook
 
   roles:
     - role: lean_delivery.java
-      java_major_version: 21
+      java_major_version: 25
       transport: repositories
 ```
 
@@ -339,7 +342,6 @@ Example Playbook
 
   roles:
     - role: lean_delivery.java
-      java_major_version: 11
       java_tarball_install: true
       transport: web
       java_major_version: 25
@@ -463,7 +465,7 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
       java_major_version: 8
 ```
 
-### Installing Eclipse Adoptium 8-openj9-jre from adoptium-fallback:
+### Installing Eclipse Adoptium 25, 21, 17, 11, 8 from adoptium-fallback:
 
 ```yaml
 - name: Install Adoptium
@@ -473,9 +475,7 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
     - role: lean_delivery.java
       java_distribution: adoptium
       transport: fallback
-      java_package: jre
-      adoptium_impl: openj9
-      java_major_version: 8
+      java_major_version: 25
 ```
 
 ### Installing Alibaba Dragonwell 8 from dragonwell8-fallback:
