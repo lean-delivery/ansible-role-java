@@ -213,6 +213,14 @@ jobs:
       - name: Verify Java installation
         run: java -version
   dragonwell-fallback:
+    strategy:
+      matrix:
+        java_version:
+          - '25'
+          - '21'
+          - '17'
+          - '11'
+          - '8'
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
@@ -228,6 +236,6 @@ jobs:
       - name: Run playbook
         run: |
           cd ..
-          ansible-playbook ansible-role-java/playbook.yml -e "java_distribution=dragonwell8 java_major_version=8"
+          ansible-playbook ansible-role-java/playbook.yml -e "java_distribution=dragonwell8 java_major_version=${{ matrix.java_version }}"
       - name: Verify Java installation
         run: java -version
