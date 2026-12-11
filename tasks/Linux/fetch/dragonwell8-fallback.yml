@@ -12,7 +12,7 @@
 
 - name: Fetch Dragonwell version by tag
   uri:
-    url: '{{ github_api_page }}/repos/dragonwell-project/dragonwell8/releases/{{ sub_uri }}'
+    url: '{{ github_api_page }}/repos/dragonwell-project/dragonwell{{ java_major_version }}/releases/{{ sub_uri }}'
     return_content: true
     body_format: json
     status_code: [200, 404] # Not found case we are handling below
@@ -28,7 +28,9 @@
     release_urls: >-
       {{ response.json.assets
          | selectattr('name', 'match',
-           '(?i)^Alibaba_Dragonwell_(?:Standard_)?(?:jdk-)?8[.\d]+(?:-GA)?_'
+           '(?i)^Alibaba_Dragonwell_(?:Standard_)?(?:jdk-)?'
+           ~ java_major_version|string
+           ~ '[.\d]+(?:-GA)?_'
            ~ '(?:' ~ java_linux_arch ~ '_linux|linux_' ~ java_linux_arch ~ ')'
            ~ '\.tar\.gz$')
          | map(attribute='browser_download_url')
