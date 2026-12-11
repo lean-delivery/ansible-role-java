@@ -9,7 +9,7 @@ This Ansible role has the following features for:
 
 **OpenJDK**
 
-- Install JRE, JDK
+- Install JDK, JRE
 - Additional opportunity to install from openjdk-fallback, repositories, s3, web, chocolatey, local source.
 
 **Azul Zulu**
@@ -19,13 +19,12 @@ This Ansible role has the following features for:
 
 **Amazon Corretto**
 
-- Install JDK 
-- Install JRE 8 (Amazon Linux 2 only)
+- Install JDK, JRE
 - Additional opportunity to install from fallback, web, local source, s3.
 
 **Oracle Java SE:**
 
- - Install JRE, JDK, Server-JRE
+ - Install JDK, JRE, Server-JRE
  - Additional opportunity to install from s3, web, local source.
 
 **DISCLAIMER**: usage of any version of this role implies you have accepted the
@@ -46,11 +45,10 @@ This Ansible role has the following features for:
 - Install JDK, JRE
 - Additional opportunity to install from adoptium-fallback, repositories, web, local source, s3, chocolatey.
 
-**Alibaba Dragonwell 8 JDK**
+**Alibaba Dragonwell**
 
 - Install JDK
-- Alibaba Dragonwell 8 corresponds to OpenJDK 8 and is compatible with the Java SE Standard
-- Linux x86_64 and AArch64 platforms
+- Alibaba Dragonwell corresponds to OpenJDK and is compatible with the Java SE Standard
 - Additional opportunity to install from dragonwell8-fallback, web, local source, s3.
 
 
