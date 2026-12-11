@@ -94,8 +94,11 @@ Requirements
    - 21
    - 25
 - **Supported Alibaba Dragonwell version**:
-   - 8.0.0
-   - 8.1.1
+   - 8
+   - 11
+   - 17
+   - 21
+   - 25
 - **Supported OS**:
    - Ubuntu
    - Debian
@@ -473,16 +476,16 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
       java_major_version: 25
 ```
 
-### Installing Alibaba Dragonwell 8 from dragonwell8-fallback:
+### Installing Alibaba Dragonwell 25, 21, 17, 11, 8 from dragonwell8-fallback:
 
 ```yaml
-- name: Install Alibaba Dragonwell8
+- name: Install Alibaba Dragonwell
   hosts: all
 
   roles:
     - role: lean_delivery.java
       java_distribution: dragonwell8
-      java_major_version: 8
+      java_major_version: 25
 ```
 
 License
