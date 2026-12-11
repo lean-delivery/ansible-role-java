@@ -43,11 +43,12 @@ galaxy_info:
     - "jre"
     - "oracle"
     - "openjdk"
-    - "adoptopenjdk"
-    - "sapmachine"
     - "zulu"
-    - "sapjvm"
     - "corretto"
+    - "adoptium"
+    - "sapmachine"
+    - "sapjvm"
+    - "dragonwell"
     - "windows"
 
 dependencies: []
