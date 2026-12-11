@@ -1,9 +1,4 @@
 ---
-- name: Check requested major version for Alibaba Dragonwell
-  fail:
-    msg: "Alibaba Dragonwell corresponds to OpenJDK 8 only"
-  when: java_major_version != 8
-
 - name: Check requested architecture for Alibaba Dragonwell
   fail:
     msg: "Unsupported architecture for Alibaba Dragonwell: {{ java_arch }}"
