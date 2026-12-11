@@ -147,7 +147,7 @@ Requirements
         These packages are not included in given role. You should install them preliminary.
 
   - `java_tarball_install` - boolean parameter to choose between tarball and package installation. Default is `true` if `transport` is not `repositories`.
-  - `java_major_version` - major version of OpenJDK or oracle-java (8, 11, 17, 21, 25). Default is 21.
+  - `java_major_version` - major version of OpenJDK or oracle-java (8, 11, 17, 21, 25). Default is 25.
   - `java_minor_version` - minor version of oracle-java. For version `8.202` minor will be `202` (default). For OpenJDK this variable not needed setup manually.
   - `java_arch` Java package architecture.
 
@@ -266,7 +266,6 @@ and upstream vendor support.
     - role: lean_delivery.java
       java_distribution: corretto
       java_major_version: 21
-      transport: fallback
 ```
 
 ### Explicit architecture override
@@ -279,7 +278,6 @@ and upstream vendor support.
       java_distribution: corretto
       java_major_version: 21
       java_arch: aarch64
-      transport: fallback
 ```
 
 ### Multi-architecture testing
@@ -448,7 +446,6 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
   roles:
     - role: lean_delivery.java
       java_distribution: sapmachine
-      transport: fallback
       java_major_version: 25
 ```
 
@@ -461,7 +458,6 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
   roles:
     - role: lean_delivery.java
       java_distribution: sapjvm
-      transport: fallback
       java_major_version: 8
 ```
 
@@ -474,7 +470,6 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
   roles:
     - role: lean_delivery.java
       java_distribution: adoptium
-      transport: fallback
       java_major_version: 25
 ```
 
@@ -487,7 +482,6 @@ https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
   roles:
     - role: lean_delivery.java
       java_distribution: dragonwell8
-      transport: fallback
       java_major_version: 8
 ```
 

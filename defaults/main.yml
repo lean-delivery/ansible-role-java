@@ -25,7 +25,7 @@ adoptium_impl: hotspot
 # OpenJDK Redhat: 8 (packages) / 11 (package for centos7, tarball for all other) / 21 (tarball)
 # OpenJDK Debian: 8 (packages) / 11 (package for ubuntu18, tarball for all other) / 21 (tarball)
 # Oracle java: 8 (jre/server-jre/jdk) / 11 (jdk)
-java_major_version: 21
+java_major_version: 25
 java_minor_version: '*'
 java_product_id: '{{ java_product_id_ver[java_major_version | int] }}'
 
