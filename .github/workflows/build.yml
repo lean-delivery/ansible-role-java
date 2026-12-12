@@ -239,3 +239,82 @@ jobs:
           ansible-playbook ansible-role-java/playbook.yml -e "java_distribution=dragonwell8 java_major_version=${{ matrix.java_version }}"
       - name: Verify Java installation
         run: java -version
+  openjdk-repo-jre:
+    strategy:
+      matrix:
+        java_version:
+          - '25'
+          - '21'
+          - '17'
+          - '11'
+          - '8'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.1.7
+        with:
+          fetch-depth: 0
+      - name: Install ansible
+        run: |
+          sudo apt-add-repository --yes --update ppa:ansible/ansible
+          sudo apt-get update
+          sudo apt-get install ansible -y
+          ansible --version
+      - name: Run playbook
+        run: |
+          cd ..
+          ansible-playbook ansible-role-java/playbook.yml -e "java_major_version=${{ matrix.java_version }} java_package=jre transport=repositories"
+      - name: Verify Java installation
+        run: java -version
+  adoptium-fallback-jre:
+    strategy:
+      matrix:
+        java_version:
+          - '25'
+          - '21'
+          - '17'
+          - '11'
+          - '8'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.1.7
+        with:
+          fetch-depth: 0
+      - name: Install ansible
+        run: |
+          sudo apt-add-repository --yes --update ppa:ansible/ansible
+          sudo apt-get update
+          sudo apt-get install ansible -y
+          ansible --version
+      - name: Run playbook
+        run: |
+          cd ..
+          ansible-playbook ansible-role-java/playbook.yml -e "java_distribution=adoptium java_package=jre java_major_version=${{ matrix.java_version }}"
+      - name: Verify Java installation
+        run: java -version
+  sapmachine-fallback-jre:
+    strategy:
+      matrix:
+        java_version:
+          - '25'
+          - '21'
+          - '17'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.1.7
+        with:
+          fetch-depth: 0
+      - name: Install ansible
+        run: |
+          sudo apt-add-repository --yes --update ppa:ansible/ansible
+          sudo apt-get update
+          sudo apt-get install ansible -y
+          ansible --version
+      - name: Run playbook
+        run: |
+          cd ..
+          ansible-playbook ansible-role-java/playbook.yml -e "java_distribution=sapmachine java_package=jre java_major_version=${{ matrix.java_version }}"
+      - name: Verify Java installation
+        run: java -version
