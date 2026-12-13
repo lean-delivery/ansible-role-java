@@ -57,7 +57,7 @@
     artifact_checksum: >-
       {{ artifact_checksum_file.content | regex_search('(^\w*)') }}
 
-- name: 'Download artifact'
+- name: 'Download artifact from {{ artifact_link[0] }}'
   win_get_url:
     url: '{{ artifact_link[0] }}'
     dest: '{{ java_download_path }}'
