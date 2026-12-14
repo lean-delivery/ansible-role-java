@@ -5,7 +5,7 @@
     repo: "{{ openjdk_zypper_repo_url }}"
     state: present
 
-- name: Install java packages
+- name: 'Install java package {{ (jdk_package if transport == "repositories" else java_artifact) | default("") | basename }}'
   zypper:
     name: '{{ (transport == "repositories") | ternary(jdk_package, java_artifact) }}'
     state: present

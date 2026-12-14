@@ -1,5 +1,5 @@
 ---
-- name: Install java packages
+- name: 'Install java package {{ (jdk_package if transport == "repositories" else java_artifact) | default("") | basename }}'
   apt:
     deb: '{{ java_artifact | default(omit, true) }}'
     name: '{{ (jdk_package if transport == "repositories") | default(omit, true) }}'
