@@ -14,17 +14,17 @@ This Ansible role has the following features for:
 
 **Azul Zulu**
 
-- Install JDK
+- Install JDK, JRE
 - Additional opportunity to install from zulu-fallback, s3, web, local source, chocolatey.
 
 **Amazon Corretto**
 
-- Install JDK, JRE
+- Install JDK
 - Additional opportunity to install from fallback, web, local source, s3.
 
 **Oracle Java SE:**
 
- - Install JDK, JRE, Server-JRE
+ - Install JDK
  - Additional opportunity to install from s3, web, local source.
 
 **DISCLAIMER**: usage of any version of this role implies you have accepted the
@@ -370,7 +370,7 @@ Example Playbook
       java_distribution: zulu
 ```
 
-### Installing Amazon Corretto JDK 25, 21, 17, 11, 8 from corretto-fallback:
+### Installing Amazon Corretto 25, 21, 17, 11, 8 from corretto-fallback:
 
 ```yaml
 - name: Install Amazon Corretto
