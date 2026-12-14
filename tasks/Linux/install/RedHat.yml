@@ -1,5 +1,5 @@
 ---
-- name: Install java packages
+- name: 'Install java package {{ (jdk_package if transport == "repositories" else java_artifact) | default("") | basename }}'
   yum:
     name: '{{ (transport == "repositories") | ternary(jdk_package, java_artifact) }}'
     state: present
