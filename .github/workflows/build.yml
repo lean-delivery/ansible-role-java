@@ -425,15 +425,18 @@ jobs:
         shell: powershell
         env:
           EXPECTED_VERSION: ${{ matrix.java_version }}
+          # Role defaults: java_path is 'C:\Program Files\Java', corretto uses its own folder
+          INSTALL_ROOT: ${{ matrix.java_distribution == 'corretto' && 'C:\Program Files\Amazon Corretto' || 'C:\Program Files\Java' }}
         run: |
-          # The runner image ships with preinstalled Temurin JDKs that come first in PATH,
-          # and the role appends to PATH, so check the java the role installed via JAVA_HOME.
-          $javaHome = [Environment]::GetEnvironmentVariable('JAVA_HOME','Machine')
-          Write-Host "JAVA_HOME (machine): $javaHome"
-          $java = Join-Path $javaHome 'bin\java.exe'
-          if (-not (Test-Path $java)) { throw "java.exe not found at $java" }
-          $out = cmd /c "`"$java`" -version 2>&1" | Out-String
-          Write-Host $out
-          if ($env:EXPECTED_VERSION -ne 'ga' -and $out -notmatch ('version "' + $env:EXPECTED_VERSION + '[."]')) {
-            throw "Expected Java $($env:EXPECTED_VERSION) but got: $out"
+          # The runner image ships with preinstalled JDKs that come first in PATH, so plain
+          # `java` is not what the role installed. Run java.exe from the install location.
+          $installed = @(Get-ChildItem -Path (Join-Path $env:INSTALL_ROOT '*\bin\java.exe') -ErrorAction SilentlyContinue)
+          if ($installed.Count -eq 0) { throw "No java.exe found in $env:INSTALL_ROOT\*\bin" }
+          foreach ($exe in $installed) {
+            Write-Host "== $($exe.FullName)"
+            $out = cmd /c "`"$($exe.FullName)`" -version 2>&1" | Out-String
+            Write-Host $out
+            if ($env:EXPECTED_VERSION -ne 'ga' -and $out -notmatch ('version "' + $env:EXPECTED_VERSION + '[."]')) {
+              throw "Expected Java $($env:EXPECTED_VERSION) in $($exe.FullName) but got: $out"
+            }
           }
