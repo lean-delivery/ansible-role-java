@@ -373,6 +373,7 @@ jobs:
         uses: Vampire/setup-wsl@v5
         with:
           distribution: Ubuntu-22.04
+          wsl-version: 1  # WSL1 shares the host network stack, so 127.0.0.1 reaches Windows
           additional-packages: python3-pip
       - name: Configure WinRM and local user
         shell: powershell
@@ -384,6 +385,10 @@ jobs:
           Set-Item WSMan:\localhost\Service\AllowUnencrypted -Value $true
           Set-Item WSMan:\localhost\Service\Auth\Basic -Value $true
           Set-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System -Name LocalAccountTokenFilterPolicy -Value 1 -Type DWord
+          Restart-Service WinRM
+          Test-WSMan -ComputerName localhost
+          netstat -an | Select-String ':5985'
+          wsl --list --verbose
       - name: Install ansible
         shell: wsl-bash {0}
         run: |
@@ -406,6 +411,7 @@ jobs:
                 ansible_user: ansible
                 ansible_password: "${ANSIBLE_WIN_PASSWORD}"
           INV
+          timeout 5 bash -c 'echo > /dev/tcp/127.0.0.1/5985' && echo "WinRM port reachable from WSL"
           cd ..
           ansible-galaxy collection install ansible.windows community.windows chocolatey.chocolatey
           ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "java_distribution=${{ matrix.java_distribution }} java_major_version=${{ matrix.java_version }}"
