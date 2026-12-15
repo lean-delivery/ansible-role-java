@@ -345,3 +345,75 @@ jobs:
           ansible-playbook ansible-role-java/playbook.yml -e "java_distribution=sapmachine java_package=jre java_major_version=${{ matrix.java_version }}"
       - name: Verify Java installation
         run: java -version
+  windows-fallback:
+    name: windows-${{ matrix.java_distribution }}-${{ matrix.java_version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        java_distribution:
+          - openjdk
+          - zulu
+          - corretto
+          - adoptium
+        java_version:
+          - '21'
+          - '17'
+          - '11'
+    runs-on: windows-latest
+    env:
+      ANSIBLE_WIN_PASSWORD: ${{ github.run_id }}-Aa1!x
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.1.7
+        with:
+          fetch-depth: 0
+      # Ansible cannot run natively on Windows, so it runs in WSL
+      # and manages the runner itself over WinRM (localhost).
+      - name: Setup WSL
+        uses: Vampire/setup-wsl@v5
+        with:
+          distribution: Ubuntu-22.04
+          additional-packages: python3-pip
+      - name: Configure WinRM and local user
+        shell: powershell
+        run: |
+          $pass = ConvertTo-SecureString $env:ANSIBLE_WIN_PASSWORD -AsPlainText -Force
+          New-LocalUser -Name ansible -Password $pass -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Administrators -Member ansible
+          Enable-PSRemoting -Force -SkipNetworkProfileCheck
+          Set-Item WSMan:\localhost\Service\AllowUnencrypted -Value $true
+          Set-Item WSMan:\localhost\Service\Auth\Basic -Value $true
+          Set-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System -Name LocalAccountTokenFilterPolicy -Value 1 -Type DWord
+      - name: Install ansible
+        shell: wsl-bash {0}
+        run: |
+          python3 -m pip install --user ansible-core pywinrm
+          ~/.local/bin/ansible --version
+      - name: Run playbook
+        shell: wsl-bash {0}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          export ANSIBLE_STDOUT_CALLBACK=default
+          export ANSIBLE_CONFIG=/dev/null
+          cat > "$HOME/inventory.yml" <<INV
+          all:
+            hosts:
+              localhost:
+                ansible_connection: winrm
+                ansible_host: 127.0.0.1
+                ansible_port: 5985
+                ansible_winrm_scheme: http
+                ansible_winrm_transport: basic
+                ansible_user: ansible
+                ansible_password: "${ANSIBLE_WIN_PASSWORD}"
+          INV
+          cd ..
+          ansible-galaxy collection install ansible.windows community.windows chocolatey.chocolatey
+          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "java_distribution=${{ matrix.java_distribution }} java_major_version=${{ matrix.java_version }}"
+        env:
+          WSLENV: ANSIBLE_WIN_PASSWORD
+      - name: Verify Java installation
+        shell: powershell
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          java -version
