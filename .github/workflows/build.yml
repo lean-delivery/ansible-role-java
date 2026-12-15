@@ -423,6 +423,17 @@ jobs:
           WSLENV: ANSIBLE_WIN_PASSWORD
       - name: Verify Java installation
         shell: powershell
+        env:
+          EXPECTED_VERSION: ${{ matrix.java_version }}
         run: |
-          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
-          java -version
+          # The runner image ships with preinstalled Temurin JDKs that come first in PATH,
+          # and the role appends to PATH, so check the java the role installed via JAVA_HOME.
+          $javaHome = [Environment]::GetEnvironmentVariable('JAVA_HOME','Machine')
+          Write-Host "JAVA_HOME (machine): $javaHome"
+          $java = Join-Path $javaHome 'bin\java.exe'
+          if (-not (Test-Path $java)) { throw "java.exe not found at $java" }
+          $out = cmd /c "`"$java`" -version 2>&1" | Out-String
+          Write-Host $out
+          if ($env:EXPECTED_VERSION -ne 'ga' -and $out -notmatch ('version "' + $env:EXPECTED_VERSION + '[."]')) {
+            throw "Expected Java $($env:EXPECTED_VERSION) but got: $out"
+          }
