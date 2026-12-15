@@ -351,7 +351,6 @@ jobs:
       fail-fast: false
       matrix:
         java_distribution:
-          - openjdk
           - zulu
           - corretto
           - adoptium
@@ -359,6 +358,11 @@ jobs:
           - '21'
           - '17'
           - '11'
+        include:
+          # openjdk on Windows always installs the current GA release from jdk.java.net,
+          # java_major_version is ignored, so it gets a single job
+          - java_distribution: openjdk
+            java_version: ga
     runs-on: windows-latest
     env:
       ANSIBLE_WIN_PASSWORD: ${{ github.run_id }}-Aa1!x
@@ -414,7 +418,7 @@ jobs:
           timeout 5 bash -c 'echo > /dev/tcp/127.0.0.1/5985' && echo "WinRM port reachable from WSL"
           cd ..
           ansible-galaxy collection install ansible.windows community.windows chocolatey.chocolatey
-          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "java_distribution=${{ matrix.java_distribution }} java_major_version=${{ matrix.java_version }}"
+          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "${{ matrix.java_version == 'ga' && 'java_distribution=openjdk' || format('java_distribution={0} java_major_version={1}', matrix.java_distribution, matrix.java_version) }}"
         env:
           WSLENV: ANSIBLE_WIN_PASSWORD
       - name: Verify Java installation
