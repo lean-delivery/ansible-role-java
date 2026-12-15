@@ -394,7 +394,6 @@ jobs:
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           export ANSIBLE_STDOUT_CALLBACK=default
-          export ANSIBLE_CONFIG=/dev/null
           cat > "$HOME/inventory.yml" <<INV
           all:
             hosts:
