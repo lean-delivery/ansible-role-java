@@ -354,12 +354,19 @@ jobs:
           - zulu
           - corretto
           - adoptium
+          - sapmachine
         java_version:
           - '25'
           - '21'
           - '17'
           - '11'
           - '8'
+        exclude:
+          # same versions as the Linux sapmachine jobs
+          - java_distribution: sapmachine
+            java_version: '11'
+          - java_distribution: sapmachine
+            java_version: '8'
         include:
           # openjdk on Windows always installs the current GA release from jdk.java.net,
           # java_major_version is ignored, so it gets a single job
