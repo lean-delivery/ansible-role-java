@@ -416,10 +416,20 @@ jobs:
                 ansible_winrm_transport: basic
                 ansible_user: ansible
                 ansible_password: "${ANSIBLE_WIN_PASSWORD}"
+                ansible_winrm_operation_timeout_sec: 120
+                ansible_winrm_read_timeout_sec: 150
           INV
           timeout 5 bash -c 'echo > /dev/tcp/127.0.0.1/5985' && echo "WinRM port reachable from WSL"
-          cd ..
           ansible-galaxy collection install ansible.windows community.windows chocolatey.chocolatey
+          # WinRM can accept connections before it is really ready and then drop them
+          # ("basic: " with an empty message), so wait for a successful win_ping first
+          ready=false
+          for i in $(seq 1 15); do
+            if ansible localhost -i "$HOME/inventory.yml" -m ansible.windows.win_ping; then ready=true; break; fi
+            echo "WinRM not ready yet (attempt $i), retrying in 10s"; sleep 10
+          done
+          $ready || { echo "WinRM did not become ready"; exit 1; }
+          cd ..
           ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "${{ matrix.java_version == 'ga' && 'java_distribution=openjdk' || format('java_distribution={0} java_major_version={1}', matrix.java_distribution, matrix.java_version) }}"
         env:
           WSLENV: ANSIBLE_WIN_PASSWORD
