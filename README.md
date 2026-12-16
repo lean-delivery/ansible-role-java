@@ -99,17 +99,9 @@ Requirements
    - 25
 - **Supported OS**:
    - Ubuntu
-   - Debian
-   - Amazon Linux
-   - Amazon Linux 2
-   - EL (RHEL/CentOS)
-     - 6
-     - 7
-     - 8
    - Windows
-     - 10
-     - 2016
-     - 2019
+   - Debian (not tested)
+   - Amazon Linux, RHEL, CentOS (not tested)
 
 ## Role Variables
   - `java_distribution` Java distribution type, one of:
