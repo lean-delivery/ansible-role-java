@@ -355,9 +355,11 @@ jobs:
           - corretto
           - adoptium
         java_version:
+          - '25'
           - '21'
           - '17'
           - '11'
+          - '8'
         include:
           # openjdk on Windows always installs the current GA release from jdk.java.net,
           # java_major_version is ignored, so it gets a single job
@@ -436,7 +438,9 @@ jobs:
             Write-Host "== $($exe.FullName)"
             $out = cmd /c "`"$($exe.FullName)`" -version 2>&1" | Out-String
             Write-Host $out
-            if ($env:EXPECTED_VERSION -ne 'ga' -and $out -notmatch ('version "' + $env:EXPECTED_VERSION + '[."]')) {
+            # Java 8 reports itself as 1.8.0_xxx
+            $expected = if ($env:EXPECTED_VERSION -eq '8') { '1\.8' } else { $env:EXPECTED_VERSION }
+            if ($env:EXPECTED_VERSION -ne 'ga' -and $out -notmatch ('version "' + $expected + '[."_]')) {
               throw "Expected Java $($env:EXPECTED_VERSION) in $($exe.FullName) but got: $out"
             }
           }
