@@ -1,17 +1,42 @@
 ---
-- name: 'Prepare for latest minor version'
+- name: Check requested architecture for SapMachine
+  fail:
+    msg: 'Unsupported architecture for SapMachine: {{ java_arch }}'
+  when: java_arch != 'x64'
+
+- name: Prepare for latest minor version
   block:
-    - name: 'Fetch version page'
+    - name: Resolve latest SapMachine release
       win_uri:
-        url: 'https://sap.github.io/SapMachine/latest/{{ java_major_version }}/'
-        return_content: true
-        status_code: [200, 404]
+        url: >-
+          {{ 'https://latest.sapmachine.io/sapmachine-'
+             ~ java_major_version
+             ~ '-windows-'
+             ~ java_arch
+             ~ '-'
+             ~ java_package
+             ~ '.zip' }}
+        method: HEAD
+        follow_redirects: none
+        status_code: [301, 302, 303, 307, 308]
       register: version_page
 
     - name: Find release version
       set_fact:
         release_version: >-
-          {{ version_page.content | regex_search('(1.*[.|-]\d)') }}
+          {{ version_page.location
+             | regex_findall('/download/sapmachine-([0-9.]+)/')
+             | first
+             | default('') }}
+
+    - name: Validate SapMachine release version
+      assert:
+        that:
+          - release_version | length > 0
+        fail_msg: >-
+          Unable to determine latest SapMachine release
+          for Java {{ java_major_version }}
+          and architecture {{ java_arch }}
   when: java_minor_version == '*'
 
 - name: 'Fetch artifact page'
@@ -28,7 +53,7 @@
       {{ 'SapMachine version ' + java_major_version|string
               + (java_minor_version == '*') | ternary('', '.' + java_minor_version|string)
                   + '_' + java_arch|string + ' for Windows is not supported!' }}
-  when: artifact_page.status == 404
+  when: artifact_page.status_code == 404
 
 - name: Get artifact link
   set_fact:
