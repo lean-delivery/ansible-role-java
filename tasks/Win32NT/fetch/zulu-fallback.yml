@@ -1,21 +1,41 @@
 ---
 - name: Fetch download page
   win_uri:
-    url: "{{ zulu_api_page }}\
-      /bundles/latest/\
-      ?version={{ java_major_version }}\
-      &ext=zip&os=win&\
-      arch={{ (java_arch == 'x64') | ternary('x64', 'x86') }}"
+    url: >-
+      {{ zulu_api_page | regex_replace('/+$', '')
+         ~ '/zulu/packages/'
+         ~ '?java_version=' ~ java_major_version
+         ~ '&os=windows'
+         ~ '&arch=' ~ ((java_arch == 'x64') | ternary('x64', 'i686'))
+         ~ '&java_package_type=' ~ java_package
+         ~ '&latest=true'
+         ~ '&archive_type=zip'
+         ~ '&javafx_bundled=false'
+         ~ '&crac_supported=false' }}
     return_content: true
     follow_redirects: all
   register: root_page
 
+- name: Exit if Zulu version is not found
+  fail:
+    msg: 'Zulu version {{ java_major_version }} not found'
+  when: (root_page.content | from_json) | length == 0
+
+- name: Fetch package details
+  win_uri:
+    url: >-
+      {{ zulu_api_page | regex_replace('/+$', '')
+         ~ '/zulu/packages/' ~ (root_page.content | from_json)[0].package_uuid }}
+    return_content: true
+    follow_redirects: all
+  register: package_details
+
 - name: Set artifact checksum and url
   set_fact:
     artifact_url: >-
-      {{ (root_page.content | from_json).url }}
+      {{ (package_details.content | from_json).download_url }}
     artifact_checksum: >-
-      {{ (root_page.content | from_json).md5_hash }}
+      {{ (package_details.content | from_json).sha256_hash }}
 
 - name: 'Download artifact from {{ artifact_url }}'
   win_get_url:
@@ -23,7 +43,7 @@
     dest: '{{ java_download_path }}'
     force: true
     checksum: '{{ artifact_checksum }}'
-    checksum_algorithm: md5
+    checksum_algorithm: sha256
   register: file_downloaded
   retries: 20
   delay: 5
