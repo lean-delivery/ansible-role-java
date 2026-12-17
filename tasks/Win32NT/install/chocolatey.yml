@@ -4,9 +4,41 @@
     name: chocolatey
     state: present
 
-- name: 'Install {{ choco_java_package }} from chocolatey'
+# Without a version chocolatey installs the latest release of the package,
+# which does not have to match java_major_version (issue 124): the java_folder
+# lookup in finalize_paths.yml then finds nothing.
+- name: 'List chocolatey versions of {{ choco_java_package }}'
+  win_command: >-
+    choco list {{ choco_java_package }} --exact --all-versions --limit-output
+  register: choco_versions
+  changed_when: false
+
+- name: Select chocolatey package version matching java_major_version
+  set_fact:
+    choco_java_version: >-
+      {{ choco_versions.stdout_lines
+          | map('regex_replace', '^[^|]*\|', '')
+          | map('trim')
+          | select('match', choco_version_prefix | regex_escape ~ '(\.|$)')
+          | list | first | default('') }}
+  vars:
+    choco_version_prefix: >-
+      {{ java_major_version }}{{ (((java_minor_version | string).find('*') == -1)
+          | ternary('.' ~ java_minor_version, '')) }}
+
+- name: Fail if no matching chocolatey package version found
+  fail:
+    msg: >-
+      No version of chocolatey package {{ choco_java_package }} matches
+      java_major_version={{ java_major_version }}
+      java_minor_version={{ java_minor_version }}.
+      Available: {{ choco_versions.stdout_lines }}
+  when: choco_java_version == ''
+
+- name: 'Install from chocolatey {{ choco_java_package }} {{ choco_java_version }}'
   win_chocolatey:
     name: '{{ choco_java_package }}'
+    version: '{{ choco_java_version }}'
   register: choco_install
   retries: 15
   delay: 5
