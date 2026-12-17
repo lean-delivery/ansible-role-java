@@ -1,0 +1,76 @@
+---
+# TEMPORARY: reproduces https://github.com/lean-delivery/ansible-role-java/issues/124
+# (Windows + transport=chocolatey fails in "Set actual java directory" with
+# "No last item, sequence was empty"). Expected result on this branch: the
+# "Run playbook" step FAILS. Delete this file once the issue is fixed.
+name: repro-124
+on:
+  push:
+    branches:
+      - repro/issue-124-windows-chocolatey
+  workflow_dispatch:
+env:
+  PY_COLORS: 1
+jobs:
+  windows-chocolatey:
+    runs-on: windows-latest
+    env:
+      ANSIBLE_WIN_PASSWORD: ${{ github.run_id }}-Aa1!x
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.1.7
+      - name: Setup WSL
+        uses: Vampire/setup-wsl@v5
+        with:
+          distribution: Ubuntu-22.04
+          wsl-version: 1
+          additional-packages: python3-pip
+      - name: Configure WinRM and local user
+        shell: powershell
+        run: |
+          $pass = ConvertTo-SecureString $env:ANSIBLE_WIN_PASSWORD -AsPlainText -Force
+          New-LocalUser -Name ansible -Password $pass -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Administrators -Member ansible
+          Enable-PSRemoting -Force -SkipNetworkProfileCheck
+          Set-Item WSMan:\localhost\Service\AllowUnencrypted -Value $true
+          Set-Item WSMan:\localhost\Service\Auth\Basic -Value $true
+          Set-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System -Name LocalAccountTokenFilterPolicy -Value 1 -Type DWord
+          Restart-Service WinRM
+          Test-WSMan -ComputerName localhost
+      - name: Install ansible
+        shell: wsl-bash {0}
+        run: |
+          python3 -m pip install --user ansible-core pywinrm
+          ~/.local/bin/ansible --version
+      - name: Run playbook (issue 124 settings)
+        shell: wsl-bash {0}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          export ANSIBLE_STDOUT_CALLBACK=default
+          cat > "$HOME/inventory.yml" <<INV
+          all:
+            hosts:
+              localhost:
+                ansible_connection: winrm
+                ansible_host: 127.0.0.1
+                ansible_port: 5985
+                ansible_winrm_scheme: http
+                ansible_winrm_transport: basic
+                ansible_user: ansible
+                ansible_password: "${ANSIBLE_WIN_PASSWORD}"
+                ansible_winrm_operation_timeout_sec: 120
+                ansible_winrm_read_timeout_sec: 150
+          INV
+          ansible-galaxy collection install ansible.windows community.windows chocolatey.chocolatey
+          ready=false
+          for i in $(seq 1 15); do
+            if ansible localhost -i "$HOME/inventory.yml" -m ansible.windows.win_ping; then ready=true; break; fi
+            echo "WinRM not ready yet (attempt $i), retrying in 10s"; sleep 10
+          done
+          $ready || { echo "WinRM did not become ready"; exit 1; }
+          cd ..
+          # Same variables as in the issue: openjdk 11.0.2 via chocolatey, jdk package
+          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml \
+            -e "transport=chocolatey java_package=jdk java_major_version=11 java_minor_version=0.2"
+        env:
+          WSLENV: ANSIBLE_WIN_PASSWORD
