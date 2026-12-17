@@ -343,6 +343,7 @@ Example Playbook
     - role: lean_delivery.java
       java_package: jdk
       transport: chocolatey
+      java_major_version: 25
 ```
 
 ### Installing Oracle Java SE 25 from web:
