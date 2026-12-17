@@ -372,7 +372,8 @@ jobs:
           # java_major_version is ignored, so it gets a single job
           - java_distribution: openjdk
             java_version: ga
-          # chocolatey installs openjdk into 'C:\Program Files\OpenJDK' (regression test for #124)
+          # chocolatey installs openjdk into 'C:\Program Files\OpenJDK' (regression test for #124);
+          # java_major_version is not passed, the role default (25) is expected
           - java_distribution: openjdk
             java_version: '25'
             transport: chocolatey
@@ -446,7 +447,7 @@ jobs:
           done
           $ready || { echo "WinRM did not become ready"; exit 1; }
           cd ..
-          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "${{ matrix.java_version == 'ga' && 'java_distribution=openjdk' || format('java_distribution={0} java_major_version={1}{2}{3}', matrix.java_distribution, matrix.java_version, matrix.java_package && format(' java_package={0}', matrix.java_package) || '', matrix.transport && format(' transport={0}', matrix.transport) || '') }}"
+          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "${{ matrix.java_version == 'ga' && 'java_distribution=openjdk' || (matrix.java_distribution == 'openjdk' && matrix.transport == 'chocolatey' && 'java_distribution=openjdk transport=chocolatey') || format('java_distribution={0} java_major_version={1}{2}{3}', matrix.java_distribution, matrix.java_version, matrix.java_package && format(' java_package={0}', matrix.java_package) || '', matrix.transport && format(' transport={0}', matrix.transport) || '') }}"
         env:
           WSLENV: ANSIBLE_WIN_PASSWORD
       - name: Verify Java installation
