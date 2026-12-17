@@ -346,7 +346,7 @@ jobs:
       - name: Verify Java installation
         run: java -version
   windows-fallback:
-    name: windows-${{ matrix.java_distribution }}-${{ matrix.java_version }}${{ matrix.transport && format('-{0}', matrix.transport) || '' }}
+    name: windows-${{ matrix.java_distribution }}-${{ matrix.java_version }}
     strategy:
       fail-fast: false
       matrix:
@@ -372,16 +372,6 @@ jobs:
           # java_major_version is ignored, so it gets a single job
           - java_distribution: openjdk
             java_version: ga
-          # chocolatey installs openjdk into 'C:\Program Files\OpenJDK' (regression test for #124);
-          # java_major_version is not passed, the role default (25) is expected
-          - java_distribution: openjdk
-            java_version: '25'
-            transport: chocolatey
-          # chocolatey 'jre8' package (Oracle JRE 8), the only oracle_java chocolatey package supported (#117)
-          - java_distribution: oracle_java
-            java_version: '8'
-            java_package: jre
-            transport: chocolatey
     runs-on: windows-latest
     env:
       ANSIBLE_WIN_PASSWORD: ${{ github.run_id }}-Aa1!x
@@ -447,15 +437,118 @@ jobs:
           done
           $ready || { echo "WinRM did not become ready"; exit 1; }
           cd ..
-          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "${{ matrix.java_version == 'ga' && 'java_distribution=openjdk' || (matrix.java_distribution == 'openjdk' && matrix.transport == 'chocolatey' && 'java_distribution=openjdk transport=chocolatey') || format('java_distribution={0} java_major_version={1}{2}{3}', matrix.java_distribution, matrix.java_version, matrix.java_package && format(' java_package={0}', matrix.java_package) || '', matrix.transport && format(' transport={0}', matrix.transport) || '') }}"
+          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "${{ matrix.java_version == 'ga' && 'java_distribution=openjdk' || format('java_distribution={0} java_major_version={1}', matrix.java_distribution, matrix.java_version) }}"
         env:
           WSLENV: ANSIBLE_WIN_PASSWORD
       - name: Verify Java installation
         shell: powershell
         env:
           EXPECTED_VERSION: ${{ matrix.java_version }}
-          # Role defaults: java_path is 'C:\Program Files\Java' (also for chocolatey oracle_java), corretto and chocolatey openjdk use their own folders
-          INSTALL_ROOT: ${{ matrix.java_distribution == 'corretto' && 'C:\Program Files\Amazon Corretto' || (matrix.transport == 'chocolatey' && matrix.java_distribution == 'openjdk' && 'C:\Program Files\OpenJDK' || 'C:\Program Files\Java') }}
+          # Role defaults: java_path is 'C:\Program Files\Java', corretto uses its own folder
+          INSTALL_ROOT: ${{ matrix.java_distribution == 'corretto' && 'C:\Program Files\Amazon Corretto' || 'C:\Program Files\Java' }}
+        run: |
+          # The runner image ships with preinstalled JDKs that come first in PATH, so plain
+          # `java` is not what the role installed. Run java.exe from the install location.
+          $installed = @(Get-ChildItem -Path (Join-Path $env:INSTALL_ROOT '*\bin\java.exe') -ErrorAction SilentlyContinue)
+          if ($installed.Count -eq 0) { throw "No java.exe found in $env:INSTALL_ROOT\*\bin" }
+          foreach ($exe in $installed) {
+            Write-Host "== $($exe.FullName)"
+            $out = cmd /c "`"$($exe.FullName)`" -version 2>&1" | Out-String
+            Write-Host $out
+            # Java 8 reports itself as 1.8.0_xxx
+            $expected = if ($env:EXPECTED_VERSION -eq '8') { '1\.8' } else { $env:EXPECTED_VERSION }
+            if ($env:EXPECTED_VERSION -ne 'ga' -and $out -notmatch ('version "' + $expected + '[."_]')) {
+              throw "Expected Java $($env:EXPECTED_VERSION) in $($exe.FullName) but got: $out"
+            }
+          }
+  windows-chocolatey:
+    name: windows-${{ matrix.java_distribution }}-${{ matrix.java_version }}-chocolatey
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # chocolatey installs openjdk into 'C:\Program Files\OpenJDK' (regression test for #124);
+          # java_major_version is not passed, the role default is used
+          - java_distribution: openjdk
+            java_version: '25'
+          # chocolatey 'jre8' package (Oracle JRE 8), the only oracle_java chocolatey package supported (#117)
+          - java_distribution: oracle_java
+            java_version: '8'
+            java_package: jre
+    runs-on: windows-latest
+    env:
+      ANSIBLE_WIN_PASSWORD: ${{ github.run_id }}-Aa1!x
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.1.7
+        with:
+          fetch-depth: 0
+      # Ansible cannot run natively on Windows, so it runs in WSL
+      # and manages the runner itself over WinRM (localhost).
+      - name: Setup WSL
+        uses: Vampire/setup-wsl@v5
+        with:
+          distribution: Ubuntu-22.04
+          wsl-version: 1  # WSL1 shares the host network stack, so 127.0.0.1 reaches Windows
+          additional-packages: python3-pip
+      - name: Configure WinRM and local user
+        shell: powershell
+        run: |
+          $pass = ConvertTo-SecureString $env:ANSIBLE_WIN_PASSWORD -AsPlainText -Force
+          New-LocalUser -Name ansible -Password $pass -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Administrators -Member ansible
+          Enable-PSRemoting -Force -SkipNetworkProfileCheck
+          Set-Item WSMan:\localhost\Service\AllowUnencrypted -Value $true
+          Set-Item WSMan:\localhost\Service\Auth\Basic -Value $true
+          Set-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System -Name LocalAccountTokenFilterPolicy -Value 1 -Type DWord
+          Restart-Service WinRM
+          Test-WSMan -ComputerName localhost
+          netstat -an | Select-String ':5985'
+          wsl --list --verbose
+      - name: Install ansible
+        shell: wsl-bash {0}
+        run: |
+          python3 -m pip install --user ansible-core pywinrm
+          ~/.local/bin/ansible --version
+      - name: Run playbook
+        shell: wsl-bash {0}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          export ANSIBLE_STDOUT_CALLBACK=default
+          cat > "$HOME/inventory.yml" <<INV
+          all:
+            hosts:
+              localhost:
+                ansible_connection: winrm
+                ansible_host: 127.0.0.1
+                ansible_port: 5985
+                ansible_winrm_scheme: http
+                ansible_winrm_transport: basic
+                ansible_user: ansible
+                ansible_password: "${ANSIBLE_WIN_PASSWORD}"
+                ansible_winrm_operation_timeout_sec: 120
+                ansible_winrm_read_timeout_sec: 150
+          INV
+          timeout 5 bash -c 'echo > /dev/tcp/127.0.0.1/5985' && echo "WinRM port reachable from WSL"
+          ansible-galaxy collection install ansible.windows community.windows chocolatey.chocolatey
+          # WinRM can accept connections before it is really ready and then drop them
+          # ("basic: " with an empty message), so wait for a successful win_ping first
+          ready=false
+          for i in $(seq 1 15); do
+            if ansible localhost -i "$HOME/inventory.yml" -m ansible.windows.win_ping; then ready=true; break; fi
+            echo "WinRM not ready yet (attempt $i), retrying in 10s"; sleep 10
+          done
+          $ready || { echo "WinRM did not become ready"; exit 1; }
+          cd ..
+          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "${{ matrix.java_distribution == 'openjdk' && 'java_distribution=openjdk transport=chocolatey' || format('java_distribution={0} java_major_version={1} java_package={2} transport=chocolatey', matrix.java_distribution, matrix.java_version, matrix.java_package) }}"
+        env:
+          WSLENV: ANSIBLE_WIN_PASSWORD
+      - name: Verify Java installation
+        shell: powershell
+        env:
+          EXPECTED_VERSION: ${{ matrix.java_version }}
+          # chocolatey openjdk installs into its own folder, chocolatey oracle_java uses the role default java_path
+          INSTALL_ROOT: ${{ matrix.java_distribution == 'openjdk' && 'C:\Program Files\OpenJDK' || 'C:\Program Files\Java' }}
         run: |
           # The runner image ships with preinstalled JDKs that come first in PATH, so plain
           # `java` is not what the role installed. Run java.exe from the install location.
