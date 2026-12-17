@@ -107,31 +107,26 @@ Requirements
   - `java_distribution` Java distribution type, one of:
      - `openjdk` (default)
      - `oracle_java`
-     - `sapjvm`
      - `zulu`
-     - `adoptium`
-     - `sapmachine`
-     - `dragonwell8`
      - `corretto`
-
-        **Notice**: this variable is mandatory in case of installing other distribution than 'openjdk'.
+     - `sapmachine`
+     - `sapjvm`
+     - `adoptium`
+     - `dragonwell8`
 
   - `java_package` Java package type.
-
     Available:
       - `jdk` (default)
       - `jre`
 
-  - `transport` Artifact source transport. Use `fallback` (OpenJDK, SAP JVM, Eclipse Adoptium, SapMachine, Azul Zulu, Alibaba Dragonwell, Amazon Corretto distributions are supported), `repositories`(OpenJDK, Eclipse Adoptium, Amazon Corretto distributions are supported), `local`, `web` or `s3` according to your requirements.
-
+  - `transport` Artifact source transport. Use `fallback` (OpenJDK, SAP JVM, Eclipse Adoptium, SapMachine, Azul Zulu, Alibaba Dragonwell, Amazon Corretto distributions are supported), `repositories`(OpenJDK, Eclipse Adoptium, Amazon Corretto distributions are supported), `local`, `web` or `s3` according to your requirements
     Available:
+      - `fallback` (default) fetching artifacts from official sites (available for distributions: openjdk, sapjvm, zulu, adoptium, sapmachine, dragonwell8, corretto).   
       - `repositories` Installing java from system repositories (yum or apt, Linux only)
-      - `web` Fetching artifact from custom web url
       - `chocolatey` Windows specific package manager (Supported OpenJDK: JDK 11 or JRE 8, SapMachine, Azul Zulu, Eclipse Adoptium)
+      - `web` Fetching artifact from custom web url
       - `local` Local artifact stored on ansible master (can be used as cache for other transport)
       - `s3` Download artifact from s3 bucket (Linux clients only, for Windows please use other transports)
-      - `fallback` fetching artifacts from official sites (available for distributions: openjdk, sapjvm, zulu, adoptium, sapmachine, dragonwell8, corretto).   
-         This is *default* value for `transport` variable
 
         **Notice** using `s3` transport requires specific packages to be installed on target host:
           - 'botocore'
@@ -348,7 +343,7 @@ Example Playbook
     - role: lean_delivery.java
       java_package: jdk
       transport: chocolatey
-      java_major_version: 11
+      java_major_version: 25
 ```
 
 ### Installing Azul Zulu 25, 21, 17, 11, 8 from zulu-fallback:
