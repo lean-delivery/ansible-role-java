@@ -376,6 +376,11 @@ jobs:
           - java_distribution: openjdk
             java_version: '25'
             transport: chocolatey
+          # chocolatey 'jre8' package (Oracle JRE 8), the only oracle_java chocolatey package supported (#117)
+          - java_distribution: oracle_java
+            java_version: '8'
+            java_package: jre
+            transport: chocolatey
     runs-on: windows-latest
     env:
       ANSIBLE_WIN_PASSWORD: ${{ github.run_id }}-Aa1!x
@@ -441,15 +446,15 @@ jobs:
           done
           $ready || { echo "WinRM did not become ready"; exit 1; }
           cd ..
-          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "${{ matrix.java_version == 'ga' && 'java_distribution=openjdk' || format('java_distribution={0} java_major_version={1}{2}', matrix.java_distribution, matrix.java_version, matrix.transport && format(' transport={0}', matrix.transport) || '') }}"
+          ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "${{ matrix.java_version == 'ga' && 'java_distribution=openjdk' || format('java_distribution={0} java_major_version={1}{2}{3}', matrix.java_distribution, matrix.java_version, matrix.java_package && format(' java_package={0}', matrix.java_package) || '', matrix.transport && format(' transport={0}', matrix.transport) || '') }}"
         env:
           WSLENV: ANSIBLE_WIN_PASSWORD
       - name: Verify Java installation
         shell: powershell
         env:
           EXPECTED_VERSION: ${{ matrix.java_version }}
-          # Role defaults: java_path is 'C:\Program Files\Java', corretto and chocolatey openjdk use their own folders
-          INSTALL_ROOT: ${{ matrix.java_distribution == 'corretto' && 'C:\Program Files\Amazon Corretto' || (matrix.transport == 'chocolatey' && 'C:\Program Files\OpenJDK' || 'C:\Program Files\Java') }}
+          # Role defaults: java_path is 'C:\Program Files\Java' (also for chocolatey oracle_java), corretto and chocolatey openjdk use their own folders
+          INSTALL_ROOT: ${{ matrix.java_distribution == 'corretto' && 'C:\Program Files\Amazon Corretto' || (matrix.transport == 'chocolatey' && matrix.java_distribution == 'openjdk' && 'C:\Program Files\OpenJDK' || 'C:\Program Files\Java') }}
         run: |
           # The runner image ships with preinstalled JDKs that come first in PATH, so plain
           # `java` is not what the role installed. Run java.exe from the install location.
