@@ -74,3 +74,14 @@ jobs:
             -e "transport=chocolatey java_package=jdk java_major_version=11 java_minor_version=0.2"
         env:
           WSLENV: ANSIBLE_WIN_PASSWORD
+      - name: DEBUG where did chocolatey install java
+        if: always()
+        shell: powershell
+        run: |
+          choco list --local-only
+          $env:ChocolateyInstall
+          foreach ($d in 'C:\Program Files\Java', 'C:\Program Files\Eclipse Adoptium', 'C:\Program Files\OpenJDK', 'C:\Program Files\Microsoft', 'C:\ProgramData\chocolatey\lib', 'C:\ProgramData\chocolatey\bin') {
+            Write-Host "== $d"
+            Get-ChildItem $d -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+          }
+          Get-ChildItem 'C:\Program Files', 'C:\ProgramData\chocolatey\lib' -Recurse -Filter java.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName

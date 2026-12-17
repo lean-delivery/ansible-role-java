@@ -9,6 +9,17 @@
     use_regex: true
   register: java_dir
 
+# TEMPORARY debug for issue 124
+- name: DEBUG show path variables and find result
+  debug:
+    msg:
+      java_path: '{{ java_path | default("UNDEFINED") }}'
+      java_folder: '{{ java_folder | default("UNDEFINED") }}'
+      choco_path: '{{ choco_path | default("UNDEFINED") }}'
+      choco_java_package: '{{ choco_java_package | default("UNDEFINED") }}'
+      transport: '{{ transport }}'
+      java_dir: '{{ java_dir }}'
+
 - name: Set actual java directory
   set_fact:
     java_act_path: >-
