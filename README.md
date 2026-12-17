@@ -10,7 +10,15 @@ This Ansible role has the following features for:
 **OpenJDK**
 
 - Install JDK, JRE
-- Additional opportunity to install from openjdk-fallback, repositories, s3, web, chocolatey, local source.
+- Additional opportunity to install from openjdk-fallback, repositories, chocolatey, web, local source, s3.
+
+**Oracle Java SE:**
+
+ - Install JDK, JRE
+ - Additional opportunity to install from web, chocolatey, local source, s3.
+
+**DISCLAIMER**: usage of any version of this role implies you have accepted the
+[Oracle Binary Code License Agreement for Java SE](http://www.oracle.com/technetwork/java/javase/terms/license/index.html).
 
 **Azul Zulu**
 
@@ -21,14 +29,6 @@ This Ansible role has the following features for:
 
 - Install JDK
 - Additional opportunity to install from fallback, web, local source, s3.
-
-**Oracle Java SE:**
-
- - Install JDK
- - Additional opportunity to install from s3, web, local source.
-
-**DISCLAIMER**: usage of any version of this role implies you have accepted the
-[Oracle Binary Code License Agreement for Java SE](http://www.oracle.com/technetwork/java/javase/terms/license/index.html).
 
 **SapMachine**
 
