@@ -123,7 +123,7 @@ Requirements
     Available:
       - `fallback` (default) fetching artifacts from official sites (available for distributions: openjdk, sapjvm, zulu, adoptium, sapmachine, dragonwell8, corretto).   
       - `repositories` Installing java from system repositories (yum or apt, Linux only)
-      - `chocolatey` Windows specific package manager (Supported OpenJDK: JDK 11 or JRE 8, SapMachine, Azul Zulu, Eclipse Adoptium)
+      - `chocolatey` Windows specific package manager (Supported OpenJDK: JDK 11 or JRE 8, Oracle Java: JRE 8 only, SapMachine, Azul Zulu, Eclipse Adoptium)
       - `web` Fetching artifact from custom web url
       - `local` Local artifact stored on ansible master (can be used as cache for other transport)
       - `s3` Download artifact from s3 bucket (Linux clients only, for Windows please use other transports)

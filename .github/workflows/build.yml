@@ -84,3 +84,14 @@ jobs:
           ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml -e "java_distribution=oracle_java java_package=jre java_major_version=8 transport=chocolatey"
         env:
           WSLENV: ANSIBLE_WIN_PASSWORD
+      - name: Verify Java installation
+        shell: powershell
+        run: |
+          $installed = @(Get-ChildItem -Path 'C:\Program Files\Java\*\bin\java.exe' -ErrorAction SilentlyContinue)
+          if ($installed.Count -eq 0) { throw 'No java.exe found in C:\Program Files\Java\*\bin' }
+          foreach ($exe in $installed) {
+            $out = cmd /c "`"$($exe.FullName)`" -version 2>&1" | Out-String
+            Write-Host "== $($exe.FullName)"
+            Write-Host $out
+            if ($out -notmatch 'version "1\.8[."_]') { throw "Expected Java 8 in $($exe.FullName) but got: $out" }
+          }
