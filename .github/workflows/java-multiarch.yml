@@ -1,0 +1,127 @@
+---
+name: Java Multi-Architecture CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  molecule:
+    name: ${{ matrix.distribution }} / ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - aarch64
+          - x86_64
+
+        distribution:
+          - corretto
+          - adoptium
+          - zulu
+          - openjdk
+          - sapmachine
+          - dragonwell8
+
+        include:
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            image: arm64v8/ubuntu:24.04
+
+          - arch: x86_64
+            runner: ubuntu-24.04
+            image: amd64/ubuntu:24.04
+
+          - distribution: corretto
+            version: '21'
+            vendor: 'Amazon.com Inc.'
+
+          - distribution: adoptium
+            version: '21'
+            vendor: 'Eclipse Adoptium'
+
+          - distribution: zulu
+            version: '21'
+            vendor: 'Azul Systems, Inc.'
+
+          - distribution: openjdk
+            version: 'ga'
+            vendor: 'Oracle Corporation'
+
+          - distribution: sapmachine
+            version: '21'
+            vendor: 'SAP SE'
+
+          - distribution: dragonwell8
+            version: '8'
+            vendor: 'Alibaba'
+
+    defaults:
+      run:
+        working-directory: ansible-role-java
+
+    env:
+      MOLECULE_GLOB: molecule/arm64/molecule.yml
+      MOLECULE_JAVA_IMAGE: ${{ matrix.image }}
+      MOLECULE_JAVA_ARCH: ${{ matrix.arch }}
+      MOLECULE_JAVA_DISTRIBUTION: ${{ matrix.distribution }}
+      MOLECULE_JAVA_VERSION: ${{ matrix.version }}
+      MOLECULE_JAVA_VENDOR: ${{ matrix.vendor }}
+      PY_COLORS: '1'
+      ANSIBLE_FORCE_COLOR: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: ansible-role-java
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.15'
+
+      - name: Verify runner architecture
+        run: |
+          uname -m
+          test "$(uname -m)" = "$MOLECULE_JAVA_ARCH"
+          docker info
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            'ansible==15.1.0' \
+            'molecule==26.12.0' \
+            'molecule-plugins[docker]==26.11.0' \
+            jmespath
+
+          ansible --version
+          molecule --version
+
+      - name: Verify Ansible collections
+        run: |
+          ansible-galaxy collection list
+
+      - name: Resolve current OpenJDK GA version
+        if: matrix.distribution == 'openjdk'
+        run: |
+          version="$(curl -fsSL --retry 3 https://jdk.java.net/ | \
+            sed -nE 's/.*Ready for use:.*>JDK ([0-9]+)<.*/\1/p' | \
+            head -1)"
+
+          test -n "$version"
+          echo "MOLECULE_JAVA_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Run Molecule tests
+        run: molecule test -s arm64

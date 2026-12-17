@@ -13,11 +13,6 @@
   register: choco_versions
   changed_when: false
 
-# TEMPORARY debug for issue 124
-- name: DEBUG chocolatey search result
-  debug:
-    var: choco_versions
-
 - name: Select chocolatey package version matching java_major_version
   set_fact:
     choco_java_version: >-
