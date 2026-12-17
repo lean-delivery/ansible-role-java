@@ -7,11 +7,16 @@
 # Without a version chocolatey installs the latest release of the package,
 # which does not have to match java_major_version (issue 124): the java_folder
 # lookup in finalize_paths.yml then finds nothing.
-- name: 'List chocolatey versions of {{ choco_java_package }}'
+- name: 'Search chocolatey versions of {{ choco_java_package }}'
   win_command: >-
-    choco list {{ choco_java_package }} --exact --all-versions --limit-output
+    choco search {{ choco_java_package }} --exact --all-versions --limit-output
   register: choco_versions
   changed_when: false
+
+# TEMPORARY debug for issue 124
+- name: DEBUG chocolatey search result
+  debug:
+    var: choco_versions
 
 - name: Select chocolatey package version matching java_major_version
   set_fact:

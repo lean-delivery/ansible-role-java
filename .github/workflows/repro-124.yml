@@ -37,6 +37,16 @@ jobs:
           Set-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System -Name LocalAccountTokenFilterPolicy -Value 1 -Type DWord
           Restart-Service WinRM
           Test-WSMan -ComputerName localhost
+      - name: DEBUG available chocolatey openjdk packages
+        shell: powershell
+        run: |
+          choco --version
+          Write-Host '== choco search openjdk --exact --all-versions --limit-output'
+          choco search openjdk --exact --all-versions --limit-output
+          Write-Host '== choco search openjdk --all-versions (not exact)'
+          choco search openjdk --all-versions --limit-output
+          Write-Host '== choco list openjdk --all-versions --limit-output'
+          choco list openjdk --all-versions --limit-output
       - name: Install ansible
         shell: wsl-bash {0}
         run: |
