@@ -42,7 +42,7 @@ jobs:
         run: |
           python3 -m pip install --user ansible-core pywinrm
           ~/.local/bin/ansible --version
-      - name: Run playbook (issue 124 settings)
+      - name: Run playbook (transport=chocolatey)
         shell: wsl-bash {0}
         run: |
           export PATH="$HOME/.local/bin:$PATH"
@@ -69,9 +69,9 @@ jobs:
           done
           $ready || { echo "WinRM did not become ready"; exit 1; }
           cd ..
-          # Same variables as in the issue: openjdk 11.0.2 via chocolatey, jdk package
+          # Only transport=chocolatey, role defaults for everything else
           ansible-playbook -i "$HOME/inventory.yml" ansible-role-java/playbook.yml \
-            -e "transport=chocolatey java_package=jdk java_major_version=11 java_minor_version=0.2"
+            -e "transport=chocolatey"
         env:
           WSLENV: ANSIBLE_WIN_PASSWORD
       - name: DEBUG where did chocolatey install java
