@@ -346,6 +346,20 @@ Example Playbook
       java_major_version: 25
 ```
 
+### Installing Oracle JRE 8 on Windows host with win_chocolatey:
+Only Oracle JRE 8 (chocolatey package `jre8`) is supported for `oracle_java` with the chocolatey transport.
+```yaml
+- name: Install java
+  hosts: windows
+
+  roles:
+    - role: lean_delivery.java
+      java_distribution: oracle_java
+      java_package: jre
+      java_major_version: 8
+      transport: chocolatey
+```
+
 ### Installing Azul Zulu 25, 21, 17, 11, 8 from zulu-fallback:
 ```yaml
 - name: Install zulu
