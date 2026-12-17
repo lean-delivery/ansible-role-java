@@ -334,7 +334,7 @@ Example Playbook
       transport_web: https://download.java.net/java/GA/jdk25.0.2/b1e0dfa218384cb9959bdcb897162d4e/10/GPL/openjdk-25.0.2_linux-x64_bin.tar.gz
 ```
 
-### Installing OpenJDK on Windows host with win_chocolatey:
+### Installing OpenJDK with win_chocolatey:
 ```yaml
 - name: Install java
   hosts: windows
@@ -346,8 +346,21 @@ Example Playbook
       java_major_version: 25
 ```
 
-### Installing Oracle JRE 8 on Windows host with win_chocolatey:
-Only Oracle JRE 8 (chocolatey package `jre8`) is supported for `oracle_java` with the chocolatey transport.
+### Installing Oracle Java SE 25 from web:
+```yaml
+- name: Install oracle java
+  hosts: all
+
+  roles:
+    - role: lean_delivery.java
+      java_distribution: oracle_java
+      java_major_version: 25
+      transport: web
+      transport_web: https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz
+```
+
+
+### Installing Oracle JRE 8 with win_chocolatey:
 ```yaml
 - name: Install java
   hosts: windows
@@ -358,6 +371,35 @@ Only Oracle JRE 8 (chocolatey package `jre8`) is supported for `oracle_java` wit
       java_package: jre
       java_major_version: 8
       transport: chocolatey
+```
+
+### Installing Oracle Java SE from local file:
+```yaml
+- name: Install oracle java
+  hosts: all
+
+  roles:
+    - role: lean_delivery.java
+      java_distribution: oracle_java
+      transport: local
+      transport_local: /tmp/jdk-21.0.13.1_linux-x64_bin.tar.gz
+```
+
+### Installing Oracle Java SE from S3 bucket:
+Before install you should prepare host to use aws_s3 module
+https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
+
+```yaml
+- name: Install java
+  hosts: all
+  
+  roles:
+    - role: lean_delivery.java
+        java_distribution: oracle_java
+        java_major_version: 21
+        transport: s3
+        transport_s3_bucket: java-s3-bucket
+        transport_s3_path: /java/jdk-21.0.13.1_linux-x64_bin.tar.gz
 ```
 
 ### Installing Azul Zulu 25, 21, 17, 11, 8 from zulu-fallback:
@@ -395,48 +437,6 @@ Only Oracle JRE 8 (chocolatey package `jre8`) is supported for `oracle_java` wit
       transport: web
       java_major_version: 25
       transport_web: https://corretto.aws/downloads/resources/25.0.5.1.2/amazon-corretto-25.0.5.1.2-linux-x64.tar.gz
-```
-
-### Installing Oracle Java SE 25 from web:
-```yaml
-- name: Install oracle java
-  hosts: all
-
-  roles:
-    - role: lean_delivery.java
-      java_distribution: oracle_java
-      java_major_version: 25
-      transport: web
-      transport_web: https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz
-```
-
-### Installing Oracle Java SE from local file:
-```yaml
-- name: Install oracle java
-  hosts: all
-
-  roles:
-    - role: lean_delivery.java
-      java_distribution: oracle_java
-      transport: local
-      transport_local: /tmp/jdk-21.0.13.1_linux-x64_bin.tar.gz
-```
-
-### Installing Oracle Java SE from S3 bucket:
-Before install you should prepare host to use aws_s3 module
-https://docs.ansible.com/ansible/latest/modules/aws_s3_module.html#requirements
-
-```yaml
-- name: Install java
-  hosts: all
-  
-  roles:
-    - role: lean_delivery.java
-        java_distribution: oracle_java
-        java_major_version: 21
-        transport: s3
-        transport_s3_bucket: java-s3-bucket
-        transport_s3_path: /java/jdk-21.0.13.1_linux-x64_bin.tar.gz
 ```
 
 ### Installing SapMachine 25, 21, 17 from sapmachine-fallback:
